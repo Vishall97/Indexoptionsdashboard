@@ -1,0 +1,3408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Index Options Matrix for NIFTY 50, BANK NIFTY & SENSEX with Custom ATM Level Entry, Weekly/Monthly Expiry Selector, ±100pt PE/CE Tracking, Fyers V3 Live API, Option Buyer Copilot & 30-Day Range Scanner" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Index Matrix" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f172a'/%3E%3Crect x='26' y='96' width='28' height='60' rx='6' fill='%23ef4444'/%3E%3Crect x='66' y='64' width='28' height='92' rx='6' fill='%2322c55e'/%3E%3Crect x='106' y='78' width='28' height='78' rx='6' fill='%23f59e0b'/%3E%3Crect x='146' y='40' width='22' height='116' rx='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f172a'/%3E%3Crect x='26' y='96' width='28' height='60' rx='6' fill='%23ef4444'/%3E%3Crect x='66' y='64' width='28' height='92' rx='6' fill='%2322c55e'/%3E%3Crect x='106' y='78' width='28' height='78' rx='6' fill='%23f59e0b'/%3E%3Crect x='146' y='40' width='22' height='116' rx='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <title>Index Options Matrix — NIFTY 50, BANK NIFTY &amp; SENSEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & INSTITUTIONAL LIGHT-MODE PALETTE
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --green-header: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+      --red-header: #991b1b;
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --purple-bg: #f3e8ff;
+      --purple-text: #7e22ce;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overflow-anchor: none;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 12px;
+      padding-bottom: 72px;
+      line-height: 1.35;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .ctrl-input, .ctrl-select, .ctrl-btn {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      min-height: 34px;
+      transition: opacity 0.15s, background-color 0.15s, border-color 0.15s;
+    }
+
+    .ctrl-input:focus, .ctrl-select:focus {
+      outline: none;
+      border-color: #0f172a;
+    }
+
+    .ctrl-btn {
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:active { opacity: 0.85; }
+    .btn-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .btn-blue { background: var(--blue-bg); color: var(--blue-text); border-color: #bfdbfe; }
+    .btn-blue:hover { background: #dbeafe; }
+    .btn-amber { background: var(--amber-bg); color: var(--amber-text); border-color: #fcd34d; }
+    .btn-amber:hover { background: #fde68a; }
+    .btn-indigo { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .btn-indigo:hover { background: #e0e7ff; }
+    .btn-freeze { background: #f1f5f9; color: #0f172a; }
+    .btn-freeze.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .btn-install { display: none; background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    .btn-install:hover { background: #15803d; }
+    .app-mode-badge {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #86efac;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px solid var(--border-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+    }
+    .status-pill.live { background: var(--green-bg); color: var(--green-text); border-color: #86efac; }
+    .status-pill.fetching { background: var(--blue-bg); color: var(--blue-text); border-color: #93c5fd; }
+    .status-pill.error { background: var(--red-bg); color: var(--red-text); border-color: #fca5a5; }
+
+    .token-validity-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #86efac;
+      display: none;
+    }
+    .token-validity-pill.expired { background: var(--red-bg); color: var(--red-text); border-color: #fca5a5; }
+
+    .seg-pills {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      min-height: 28px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. MULTI-INDEX COMMAND DECK CARDS
+       ========================================================================= */
+    .index-deck-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .index-deck-card:hover {
+      border-color: #64748b;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    .index-deck-card.active-index {
+      border-color: #1d4ed8;
+      background: #f8fbff;
+      box-shadow: 0 0 0 2.5px rgba(29, 78, 216, 0.16);
+    }
+
+    /* =========================================================================
+       3. EXCEL-STYLE DAYWISE OPTIONS MATRIX
+       ========================================================================= */
+    .matrix-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 62vh;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.excel-matrix {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      font-size: 11.5px;
+    }
+
+    table.excel-matrix th,
+    table.excel-matrix td {
+      padding: 6px 8px;
+      text-align: right;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      background: #ffffff;
+    }
+
+    table.excel-matrix thead tr.hdr-row-1 th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      height: 34px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.excel-matrix thead tr.hdr-row-2 th {
+      position: sticky;
+      top: 34px;
+      z-index: 14;
+      height: 26px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--muted);
+      background: #f8fafc;
+      border-bottom: 2px solid var(--border);
+    }
+
+    table.excel-matrix .sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 12;
+      min-width: 112px;
+      max-width: 120px;
+      text-align: left !important;
+      font-weight: 700;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+    }
+
+    table.excel-matrix .sticky-col-2 {
+      position: sticky;
+      left: 112px;
+      z-index: 12;
+      min-width: 92px;
+      max-width: 98px;
+      text-align: right !important;
+      background: #f8fafc;
+      border-right: 2px solid #94a3b8;
+      box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    table.excel-matrix thead tr.hdr-row-1 th.sticky-col-1,
+    table.excel-matrix thead tr.hdr-row-1 th.sticky-col-2 {
+      z-index: 25;
+      background: #f1f5f9;
+      text-align: center !important;
+    }
+
+    table.excel-matrix thead tr.hdr-row-2 th.sticky-col-1,
+    table.excel-matrix thead tr.hdr-row-2 th.sticky-col-2 {
+      z-index: 24;
+      background: #f1f5f9;
+      text-align: center !important;
+    }
+
+    table.excel-matrix th.blk-gap,
+    table.excel-matrix td.blk-gap {
+      width: 10px;
+      min-width: 10px;
+      max-width: 10px;
+      padding: 0 !important;
+      background: #f1f5f9 !important;
+      border-right: 1px solid #cbd5e1 !important;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    table.excel-matrix th.sum-col-hdr {
+      background: #f1f5f9 !important;
+      color: var(--text);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      min-width: 78px;
+    }
+
+    table.excel-matrix td.sum-col-cell {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .pe-hdr {
+      background: #fef2f2 !important;
+      color: var(--red-header) !important;
+      border-top: 2px solid #dc2626 !important;
+      border-left: 2px solid #dc2626 !important;
+      border-right: 2px solid #dc2626 !important;
+      cursor: pointer;
+    }
+    .pe-hdr:hover { background: var(--red-bg) !important; }
+    .pe-sub-l { border-left: 2px solid #dc2626 !important; background: #fff5f5 !important; }
+    .pe-sub-m { background: #fff5f5 !important; }
+    .pe-sub-r { border-right: 2px solid #dc2626 !important; background: #fff5f5 !important; }
+    .pe-cell-l { border-left: 2px solid #dc2626 !important; color: #475569; }
+    .pe-cell-m { color: #64748b; }
+    .pe-cell-r { border-right: 2px solid #dc2626 !important; font-weight: 800; color: #991b1b; background: #fffafa; }
+
+    .ce-hdr {
+      background: #f0fdf4 !important;
+      color: var(--green-header) !important;
+      border-top: 2px solid #16a34a !important;
+      border-left: 2px solid #16a34a !important;
+      border-right: 2px solid #16a34a !important;
+      cursor: pointer;
+    }
+    .ce-hdr:hover { background: var(--green-bg) !important; }
+    .ce-sub-l { border-left: 2px solid #16a34a !important; background: #f2fdf5 !important; }
+    .ce-sub-m { background: #f2fdf5 !important; }
+    .ce-sub-r { border-right: 2px solid #16a34a !important; background: #f2fdf5 !important; }
+    .ce-cell-l { border-left: 2px solid #16a34a !important; color: #475569; }
+    .ce-cell-m { color: #64748b; }
+    .ce-cell-r { border-right: 2px solid #16a34a !important; font-weight: 800; color: #166534; background: #f7fef9; }
+
+    table.excel-matrix tbody tr:last-child td.pe-cell-l,
+    table.excel-matrix tbody tr:last-child td.pe-cell-m,
+    table.excel-matrix tbody tr:last-child td.pe-cell-r { border-bottom: 2px solid #dc2626 !important; }
+
+    table.excel-matrix tbody tr:last-child td.ce-cell-l,
+    table.excel-matrix tbody tr:last-child td.ce-cell-m,
+    table.excel-matrix tbody tr:last-child td.ce-cell-r { border-bottom: 2px solid #16a34a !important; }
+
+    .pinned-strike-hdr {
+      box-shadow: inset 0 0 0 2px #4f46e5 !important;
+      background-image: linear-gradient(180deg, rgba(238, 242, 255, 0.9), rgba(255, 255, 255, 0.35)) !important;
+    }
+
+    .atm-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #0f172a;
+      color: #ffffff;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.08);
+      color: #334155;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+
+    .pin-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #4f46e5;
+      color: #ffffff;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* =========================================================================
+       4. DIGIT-CROSSOVER HIGHLIGHTS (1->2D AMBER, 2->3D PURPLE)
+       ========================================================================= */
+    @keyframes pulseAmberRing {
+      0%, 100% { box-shadow: inset 0 0 0 2px #d97706, 0 0 0 0 rgba(217, 119, 6, 0.35); }
+      50%      { box-shadow: inset 0 0 0 2.5px #b45309, 0 0 10px 1px rgba(245, 158, 11, 0.45); }
+    }
+    @keyframes pulsePurpleRing {
+      0%, 100% { box-shadow: inset 0 0 0 2px #7e22ce, 0 0 0 0 rgba(126, 34, 206, 0.35); }
+      50%      { box-shadow: inset 0 0 0 2.5px #6b21a8, 0 0 10px 1px rgba(147, 51, 234, 0.45); }
+    }
+
+    table.excel-matrix tbody tr.row-cross-1to2 td:not(.blk-gap) { background-color: #fffbeb !important; }
+    table.excel-matrix tbody tr.row-cross-1to2 td.sticky-col-1 { border-left: 5px solid #d97706 !important; background-color: #fef3c7 !important; }
+    table.excel-matrix tbody tr.row-cross-1to2 td.sticky-col-2 { background-color: #fef3c7 !important; }
+
+    table.excel-matrix tbody tr.row-cross-2to3 td:not(.blk-gap) { background-color: #faf5ff !important; }
+    table.excel-matrix tbody tr.row-cross-2to3 td.sticky-col-1 { border-left: 5px solid #7e22ce !important; background-color: #f3e8ff !important; }
+    table.excel-matrix tbody tr.row-cross-2to3 td.sticky-col-2 { background-color: #f3e8ff !important; }
+
+    table.excel-matrix tbody tr.row-cross-both td:not(.blk-gap) { background-image: linear-gradient(90deg, #fffbeb 0%, #faf5ff 100%) !important; }
+    table.excel-matrix tbody tr.row-cross-both td.sticky-col-1 { border-left: 5px solid #7e22ce !important; box-shadow: inset 3px 0 0 0 #d97706; background-image: linear-gradient(135deg, #fef3c7 0%, #f3e8ff 100%) !important; }
+    table.excel-matrix tbody tr.row-cross-both td.sticky-col-2 { background-image: linear-gradient(135deg, #fef3c7 0%, #f3e8ff 100%) !important; }
+
+    table.excel-matrix tbody td.cell-cross-1to2 {
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      font-weight: 900 !important;
+      animation: pulseAmberRing 1.8s ease-in-out infinite;
+    }
+
+    table.excel-matrix tbody td.cell-cross-2to3 {
+      background: #f3e8ff !important;
+      color: #6b21a8 !important;
+      font-weight: 900 !important;
+      animation: pulsePurpleRing 1.8s ease-in-out infinite;
+    }
+
+    .badge-1to2 {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+      background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;
+    }
+    .badge-2to3 {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+      background: #f3e8ff; color: #7e22ce; border: 1px solid #a855f7;
+    }
+
+    /* =========================================================================
+       5. COPILOT, GREEKS, INSPECTOR & 30-DAY RANGE SCANNER TABLES
+       ========================================================================= */
+    .copilot-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .pillar-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pillar-box.pass { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .pillar-box.warn { border-left: 4px solid #d97706; background: #fffbeb; }
+    .pillar-box.fail { border-left: 4px solid #dc2626; background: #fef2f2; }
+
+    .spread-good { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .spread-fair { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .spread-bad  { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .kpi-stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .data-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      min-width: 920px;
+    }
+
+    table.data-table th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 9px 10px;
+      border-bottom: 2px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: right;
+      white-space: nowrap;
+      background: #ffffff;
+    }
+
+    table.data-table th:first-child,
+    table.data-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      text-align: left;
+      border-right: 1px solid var(--border);
+      min-width: 98px;
+    }
+    table.data-table th:first-child { z-index: 8; background: #f1f5f9; }
+
+    table.data-table tr.bull-row td { background: #f0fdf4; }
+    table.data-table tr.bull-row td:first-child { border-left: 4px solid #16a34a; background: #dcfce7; }
+
+    table.data-table tr.bear-row td { background: #fef2f2; }
+    table.data-table tr.bear-row td:first-child { border-left: 4px solid #dc2626; background: #fee2e2; }
+
+    table.data-table tr.surge-row td { background: #eff6ff; }
+    table.data-table tr.surge-row td:first-child { border-left: 4px solid #2563eb; background: #dbeafe; }
+
+    /* =========================================================================
+       6. MODAL, PROGRESS BAR & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 470px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1100;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .progress-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #1d4ed8; width: 0%; transition: width 0.2s ease; }
+
+    .mobile-api-toggle { display: none; }
+    @media (max-width: 768px) {
+      body { padding: 8px; padding-bottom: 64px; }
+      .mobile-api-toggle { display: inline-flex; }
+      #fyersCredRow { display: none; }
+      #fyersCredRow.mobile-open { display: flex; }
+      table.excel-matrix { font-size: 10.5px; }
+      table.excel-matrix th, table.excel-matrix td { padding: 5px 6px; }
+      table.excel-matrix .sticky-col-1 { min-width: 94px; max-width: 100px; }
+      table.excel-matrix .sticky-col-2 { left: 94px; min-width: 78px; max-width: 84px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       SECTION 1: TOP CONTROL BAR & FYERS V3 AUTHENTICATION
+       ========================================================================= -->
+  <header class="panel-card p-3 sm:px-4 mb-3 flex flex-col gap-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-[15px] sm:text-[16px] font-extrabold tracking-tight text-slate-900">
+          Index Options Matrix — NIFTY 50, BANK NIFTY &amp; SENSEX
+        </h1>
+        <span class="app-mode-badge" id="appModeBadge">APP MODE</span>
+        <span class="chip bg-slate-100 border-slate-300 text-slate-800 tabular-nums" id="indiaVixHeaderChip">
+          India VIX: <strong>14.22</strong> <span class="text-red-700">(+0.69%)</span>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" class="ctrl-btn btn-install" id="installBtn" onclick="installPWA()">
+          📲 Install App
+        </button>
+        <button type="button" class="ctrl-btn btn-indigo" id="toggleCombinedBoardBtn" onclick="toggleCombinedBoard()">
+          📊 All 3 Combined ±100pt Board
+        </button>
+        <button type="button" class="ctrl-btn btn-blue mobile-api-toggle" id="mobileApiToggleBtn" onclick="toggleMobileApiBar()">
+          ⚙️ Fyers API
+        </button>
+        <select id="refreshSec" class="ctrl-select font-semibold" onchange="resetTimer()" title="Auto-refresh interval">
+          <option value="5">5s</option>
+          <option value="15" selected>15s</option>
+          <option value="30">30s</option>
+          <option value="60">60s</option>
+          <option value="0">Manual</option>
+        </select>
+        <button type="button" class="ctrl-btn btn-freeze" id="freezeBtn" onclick="toggleFreeze()">
+          ❄️ Freeze Screen
+        </button>
+        <button type="button" class="ctrl-btn btn-blue" id="qaSuiteBtn" onclick="openQaModal()" title="Run Automated E2E QA Suite">
+          🧪 QA Suite
+        </button>
+        <button type="button" class="ctrl-btn bg-slate-100 text-slate-700 border-slate-300" id="clearSwCacheBtn" onclick="forceRefreshServiceWorker()" title="Clear Service Worker & App Cache">
+          🔄 Clear SW
+        </button>
+        <span class="status-pill tabular-nums" id="statusPill">Snapshot • Next: 15s</span>
+      </div>
+    </div>
+
+    <!-- Row 2: Fyers V3 Credentials -->
+    <div id="fyersCredRow" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <input type="text" id="appId" class="ctrl-input w-[135px] flex-grow sm:flex-grow-0" placeholder="Fyers App ID" oninput="syncCredentialInput('appId', this.value)" />
+        <div class="relative inline-flex items-center flex-grow sm:flex-grow-0">
+          <input type="password" id="secretKey" class="ctrl-input w-full sm:w-[140px] pr-8" placeholder="Fyers Secret Key" oninput="syncCredentialInput('secretKey', this.value)" />
+          <button type="button" class="absolute right-1.5 text-xs text-slate-400 hover:text-slate-700 p-1" onclick="togglePasswordField('secretKey')" title="Show/Hide Secret Key">👁️</button>
+        </div>
+        <div class="relative inline-flex items-center flex-grow sm:flex-grow-0">
+          <input type="password" id="accessToken" class="ctrl-input w-full sm:w-[150px] pr-8" placeholder="Fyers Access Token" oninput="syncCredentialInput('accessToken', this.value)" />
+          <button type="button" class="absolute right-1.5 text-xs text-slate-400 hover:text-slate-700 p-1" onclick="togglePasswordField('accessToken')" title="Show/Hide Access Token">👁️</button>
+        </div>
+        <button type="button" class="ctrl-btn btn-blue" onclick="openAuthModal()">
+          🔑 Get Auth Code / Token
+        </button>
+        <span class="token-validity-pill tabular-nums" id="tokenValidityPill"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" class="ctrl-btn btn-dark" onclick="connectLive()">⚡ Connect Live</button>
+        <button type="button" class="ctrl-btn btn-blue" onclick="startDemo()">🧪 Demo</button>
+      </div>
+    </div>
+
+    <div id="fetchProgressWrap" class="hidden pt-1">
+      <div class="flex items-center justify-between text-[11px] font-bold text-blue-700 mb-1">
+        <span id="fetchProgressText">Fetching Fyers V3 Index data...</span>
+        <span id="fetchProgressPct" class="tabular-nums">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="fetchProgressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="offlineBanner" class="hidden bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold py-2 px-3 rounded-[10px] mb-3 text-center">
+    📡 You are currently offline — Running from cached Cloudflare PWA Shell. Live Fyers quotes will resume automatically when online.
+  </div>
+
+  <div id="freezeBanner" class="hidden bg-sky-100 border border-sky-300 text-sky-800 text-xs font-bold py-2.5 px-3 rounded-[10px] mb-3 text-center">
+    ❄️ SCREEN FROZEN — Live ticks paused so you can verify ATM ±100pt strikes, Greeks, and crossovers calmly.
+  </div>
+
+  <!-- =========================================================================
+       SECTION 2: MULTI-INDEX COMMAND DECK (NIFTY 50, BANK NIFTY, SENSEX)
+       ========================================================================= -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3 tabular-nums" id="multiIndexDeck"></section>
+
+  <!-- =========================================================================
+       SECTION 2B: OPTIONAL ALL-3 COMBINED ±100PT LIVE BOARD
+       ========================================================================= -->
+  <section class="panel-card p-3 sm:p-3.5 mb-3 hidden tabular-nums" id="combinedBoardSection">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div>
+        <h2 class="text-[13.5px] font-extrabold text-slate-900">📊 All 3 Indices Combined ±100pt Live Board</h2>
+        <p class="text-[11px] font-semibold text-slate-500">Simultaneous side-by-side comparison of ATM-100 PE, ATM PE/CE Straddle &amp; ATM+100 CE across NIFTY 50, BANK NIFTY &amp; SENSEX</p>
+      </div>
+      <button type="button" class="ctrl-btn min-h-[28px] py-0.5 text-[11px]" onclick="toggleCombinedBoard()">✕ Hide Board</button>
+    </div>
+    <div class="data-scroll">
+      <table class="data-table" id="combinedBoardTable"></table>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 3: ACTIVE INDEX ATM LEVEL CONTROL BAR & CUSTOM STRIKE LOOKUP
+       ========================================================================= -->
+  <section class="panel-card p-3 sm:px-4 mb-3 flex flex-col gap-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[12.5px] font-extrabold text-slate-900" id="atmBarIndexLabel">🎯 NIFTY 50 ATM Level:</span>
+        <div class="inline-flex items-center gap-1">
+          <button type="button" class="ctrl-btn bg-slate-100 px-2" onclick="nudgeActiveAtm(-100)" title="Move ATM down 100 points">-100</button>
+          <button type="button" class="ctrl-btn bg-slate-100 px-2 hidden" id="nudgeMinus50Btn" onclick="nudgeActiveAtm(-50)" title="Move Nifty ATM down 50 points">-50</button>
+          <input
+            type="number"
+            step="50"
+            id="activeAtmInput"
+            class="ctrl-input w-[112px] font-black text-center text-[13px] tabular-nums border-blue-400 bg-blue-50/40"
+            placeholder="ATM Strike"
+            onkeydown="if(event.key==='Enter'){event.preventDefault(); applyActiveAtmInput();}"
+          />
+          <button type="button" class="ctrl-btn bg-slate-100 px-2 hidden" id="nudgePlus50Btn" onclick="nudgeActiveAtm(50)" title="Move Nifty ATM up 50 points">+50</button>
+          <button type="button" class="ctrl-btn bg-slate-100 px-2" onclick="nudgeActiveAtm(100)" title="Move ATM up 100 points">+100</button>
+          <button type="button" class="ctrl-btn btn-dark" onclick="applyActiveAtmInput()">Apply ATM</button>
+          <button type="button" class="ctrl-btn btn-blue" onclick="resetActiveAtmToSpot()">Auto Spot ATM</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <select id="expirySelect" class="ctrl-select font-semibold" onchange="handleExpiryChange()" title="Option Expiry"></select>
+        <select id="lookbackSelect" class="ctrl-select font-semibold" onchange="handleLookbackChange()" title="Daywise Lookback">
+          <option value="5">5 Days</option>
+          <option value="10" selected>10 Days</option>
+          <option value="15">15 Days</option>
+          <option value="30">30 Days</option>
+        </select>
+        <div class="seg-pills" id="strikeStepPills" role="group" aria-label="Strike Step Size">
+          <button type="button" class="seg-btn active" data-step="100" onclick="setStrikeStep(100)">100 pt Step</button>
+          <button type="button" class="seg-btn" data-step="50" onclick="setStrikeStep(50)">50 pt Step</button>
+        </div>
+        <div class="seg-pills" id="strikeSpanPills" role="group" aria-label="Strike Depth from ATM">
+          <button type="button" class="seg-btn" data-depth="1" onclick="setStrikeDepth(1)">±1 (±100pt)</button>
+          <button type="button" class="seg-btn" data-depth="3" onclick="setStrikeDepth(3)">±3 (±300pt)</button>
+          <button type="button" class="seg-btn active" data-depth="5" onclick="setStrikeDepth(5)">±5 (±500pt • 5 Up/Down)</button>
+          <button type="button" class="seg-btn" data-depth="7" onclick="setStrikeDepth(7)">±7 (±700pt)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 1B: Dedicated Weekly & Monthly Expiry Quick-Selector + Custom Date -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11.5px] font-extrabold text-slate-900" id="expiryBarLabel">📅 Weekly / Monthly Expiry:</span>
+        <div class="seg-pills" id="expiryQuickPills" role="group" aria-label="Quick Expiry Selector"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-slate-500">Custom Expiry Date:</span>
+        <input type="date" id="customExpiryDateInput" class="ctrl-input font-bold text-[11.5px] tabular-nums" title="Pick any custom or holiday-adjusted weekly expiry date" />
+        <button type="button" class="ctrl-btn btn-blue" onclick="applyCustomExpiryDate()">+ Set Expiry</button>
+      </div>
+    </div>
+
+    <!-- Row 2: Active Summary Chips + Extra Strike Lookup & Pin -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11.5px] font-extrabold text-indigo-900">📌 Extra Strike Pin:</span>
+        <input
+          type="number"
+          step="50"
+          id="customStrikeInput"
+          class="ctrl-input w-[108px] font-extrabold tabular-nums"
+          placeholder="e.g. 25500"
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); applyCustomStrikeFromInput();}"
+        />
+        <select id="customStrikeType" class="ctrl-select font-bold">
+          <option value="CE">CE</option>
+          <option value="PE">PE</option>
+          <option value="BOTH" selected>CE &amp; PE</option>
+        </select>
+        <button type="button" class="ctrl-btn btn-indigo" onclick="applyCustomStrikeFromInput()">🎯 Pin &amp; Inspect</button>
+        <div class="flex flex-wrap items-center gap-1" id="pinnedStrikesBar"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 tabular-nums" id="activeSummaryRibbon"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 4: EXCEL-STYLE DAYWISE OPTIONS MATRIX (ATM-100, ATM, ATM+100)
+       ========================================================================= -->
+  <section class="panel-card p-3 sm:p-3.5 mb-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex flex-col gap-0.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-[14px] font-extrabold text-slate-900" id="matrixHeading">
+            NIFTY 50 — Excel Paired View (ATM 25700 &amp; ±5 Strikes × 100pt • LTP)
+          </h2>
+          <span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300" id="strikeCoveragePill">
+            11 Strikes (-500 PE to +500 CE • 5 Up / 5 Down)
+          </span>
+        </div>
+        <span class="text-[11px] font-semibold text-slate-500">
+          Showing <strong class="text-indigo-700" id="matrixPriceBasisNote">Last Traded Price (LTP)</strong> • Click any <strong class="text-red-700">Red PE</strong> or <strong class="text-green-700">Green CE</strong> header to copy exact Fyers symbol &amp; sync to Risk Calc / Inspector
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="seg-pills" id="priceBasisPills">
+          <button type="button" class="seg-btn active" data-basis="LTP" onclick="setPriceBasis('LTP')">🎯 Last Price (LTP)</button>
+          <button type="button" class="seg-btn" data-basis="CLOSE" onclick="setPriceBasis('CLOSE')">Close Price</button>
+        </div>
+
+        <button type="button" id="simCrossoverBtn" class="ctrl-btn btn-amber" onclick="simulateLiveDigitCrossover()">
+          ⚡ Simulate Crossover
+        </button>
+
+        <div class="seg-pills" id="viewModePills">
+          <button type="button" class="seg-btn active" data-view="paired" onclick="setMatrixViewMode('paired')">
+            📊 Excel Paired View (ATM &amp; ±1..±5)
+          </button>
+          <button type="button" class="seg-btn" data-view="ladder" onclick="setMatrixViewMode('ladder')">
+            🪜 All Strikes Ladder (-5 to +5)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="seg-pills hidden" id="ladderFilterPills">
+          <button type="button" class="seg-btn active" data-lf="BOTH" onclick="setLadderFilter('BOTH')">Both CE &amp; PE</button>
+          <button type="button" class="seg-btn" data-lf="OTM" onclick="setLadderFilter('OTM')">OTM Focus (-100 PE &amp; +100 CE)</button>
+          <button type="button" class="seg-btn" data-lf="CE" onclick="setLadderFilter('CE')">CE Only</button>
+          <button type="button" class="seg-btn" data-lf="PE" onclick="setLadderFilter('PE')">PE Only</button>
+        </div>
+        <button type="button" class="ctrl-btn btn-blue min-h-[30px] py-1" onclick="exportMatrixCsv()">📥 Export Matrix CSV</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+        <span class="badge-1to2">⚡ 1→2D (&lt;10 → ≥10)</span>
+        <span class="badge-2to3">🚀 2→3D (&lt;100 → ≥100)</span>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 min-h-[28px]">
+          <input type="checkbox" id="highlightHistToggle" class="w-3.5 h-3.5 accent-slate-900" onchange="toggleHighlightHistorical(this.checked)" />
+          <span>Highlight Historical Days Too</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="crossoverAlertBanner" class="hidden rounded-[10px] border px-3 py-2 mb-2.5 text-[11.5px] font-bold tabular-nums"></div>
+
+    <div class="matrix-scroll tabular-nums" id="matrixScrollContainer">
+      <table class="excel-matrix" id="optionsMatrixTable"></table>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 5: INDEX OPTION BUYER DECISION COPILOT (3 CLEAN TABS)
+       ========================================================================= -->
+  <section class="copilot-card p-3 sm:p-3.5 mb-3 tabular-nums" id="strategyCopilotSection">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[13.5px] font-extrabold text-slate-900">🧭 Index Option Buyer Decision Copilot</span>
+        <span id="copilotVerdictBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">Evaluating...</span>
+        <span id="copilotDtePill" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">DTE: 5d</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="seg-pills" id="copilotTabPills">
+          <button type="button" class="seg-btn active" data-ctab="confluence" onclick="setCopilotTab('confluence')">🧭 5-Pt Index Confluence &amp; OI Walls</button>
+          <button type="button" class="seg-btn" data-ctab="greeks" onclick="setCopilotTab('greeks')">🧬 Live Greeks, OI &amp; Spread Guard</button>
+          <button type="button" class="seg-btn" data-ctab="calculator" onclick="setCopilotTab('calculator')">🧮 Lot Risk &amp; Breakeven Calc</button>
+        </div>
+        <button type="button" class="ctrl-btn min-h-[28px] py-0.5 text-[11px]" id="copilotCollapseBtn" onclick="toggleCopilotCollapse()">▲ Collapse</button>
+      </div>
+    </div>
+
+    <div id="copilotBodyWrap" class="mt-2.5 pt-2.5 border-t border-slate-200/80">
+      <!-- TAB 1: CONFLUENCE -->
+      <div id="copilotPaneConfluence" class="flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="copilotStructureChips"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-500">Evaluate Side:</span>
+            <div class="seg-pills" id="copilotSidePills">
+              <button type="button" class="seg-btn active" data-cside="AUTO" onclick="setCopilotSide('AUTO')">⚡ Auto Best</button>
+              <button type="button" class="seg-btn" data-cside="CE" onclick="setCopilotSide('CE')">🟢 Call (CE)</button>
+              <button type="button" class="seg-btn" data-cside="PE" onclick="setCopilotSide('PE')">🔴 Put (PE)</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="copilotPillarsGrid"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-[11.5px]" id="copilotActionFooter"></div>
+      </div>
+
+      <!-- TAB 2: LIVE GREEKS, OI & SPREAD GUARD -->
+      <div id="copilotPaneGreeks" class="hidden flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-slate-600">
+            Analytical Black-Scholes Greeks &amp; OI Buildup for active ±100pt strikes. Click <strong>🧮 Calc</strong> on any row to size position.
+          </span>
+          <div class="seg-pills" id="greeksSideFilterPills">
+            <button type="button" class="seg-btn active" data-gside="ALL" onclick="setGreeksSideFilter('ALL')">All Active (CE &amp; PE)</button>
+            <button type="button" class="seg-btn" data-gside="CE" onclick="setGreeksSideFilter('CE')">Calls (CE)</button>
+            <button type="button" class="seg-btn" data-gside="PE" onclick="setGreeksSideFilter('PE')">Puts (PE)</button>
+          </div>
+        </div>
+        <div class="data-scroll">
+          <table class="data-table" id="greeksChainTable"></table>
+        </div>
+      </div>
+
+      <!-- TAB 3: LOT RISK & BREAKEVEN CALCULATOR -->
+      <div id="copilotPaneCalculator" class="hidden flex flex-col gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
+          <div class="flex flex-col gap-1">
+            <label for="calcStrikeSelect" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Strike &amp; Type</label>
+            <select id="calcStrikeSelect" class="ctrl-select font-extrabold" onchange="handleCalcContractChange()"></select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcEntryInput" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Entry LTP (₹)</label>
+            <input type="number" step="0.05" id="calcEntryInput" class="ctrl-input font-extrabold" oninput="renderRiskCalculatorOutputs()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcLotSizeInput" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Index Lot Size</label>
+            <input type="number" step="1" id="calcLotSizeInput" class="ctrl-input font-extrabold" oninput="renderRiskCalculatorOutputs()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcLotsInput" class="text-[10.5px] font-extrabold text-slate-500 uppercase">No. of Lots</label>
+            <input type="number" min="1" step="1" id="calcLotsInput" value="2" class="ctrl-input font-extrabold" oninput="renderRiskCalculatorOutputs()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcCapitalInput" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Capital (₹)</label>
+            <input type="number" step="10000" id="calcCapitalInput" value="200000" class="ctrl-input font-bold" oninput="renderRiskCalculatorOutputs()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcMaxRiskPctInput" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Max Risk %</label>
+            <input type="number" step="0.5" id="calcMaxRiskPctInput" value="2" class="ctrl-input font-bold" oninput="renderRiskCalculatorOutputs()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcSlPctInput" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Premium SL %</label>
+            <input type="number" step="1" id="calcSlPctInput" value="20" class="ctrl-input font-bold" oninput="renderRiskCalculatorOutputs()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="calcHoldDaysSelect" class="text-[10.5px] font-extrabold text-slate-500 uppercase">Hold &amp; R:R</label>
+            <select id="calcHoldDaysSelect" class="ctrl-select font-bold" onchange="renderRiskCalculatorOutputs()">
+              <option value="0_2" selected>Intraday • 1:2 R:R</option>
+              <option value="1_2">1 Day Hold • 1:2 R:R</option>
+              <option value="2_2">2 Day Hold • 1:2 R:R</option>
+              <option value="0_3">Intraday • 1:3 R:R</option>
+              <option value="1_3">1 Day Hold • 1:3 R:R</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="calcOutputGrid"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] font-semibold text-slate-600" id="calcAdviceBar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 6: CUSTOM STRIKE HISTORICAL INSPECTOR
+       ========================================================================= -->
+  <section class="panel-card p-3 sm:p-3.5 mb-3 border-indigo-300 bg-indigo-50/20" id="customStrikePanel">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex flex-col gap-0.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-[13.5px] font-extrabold text-slate-900" id="customStrikeHeading">
+            🎯 Strike Historical Inspector
+          </h2>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300 tabular-nums" id="customStrikeSourcePill">
+            Last Price (LTP) Basis
+          </span>
+        </div>
+        <p class="text-[11px] font-semibold text-slate-500">
+          Daywise Open, High, Low, <strong>Last Price (LTP)</strong>, EOD Close, Volume &amp; Open Interest for the selected ATM / ±100pt contract.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="seg-pills" id="customStrikeContractTabs"></div>
+        <button type="button" class="ctrl-btn btn-blue min-h-[28px] py-0.5" onclick="exportCustomStrikeCsv()">📥 Export Strike CSV</button>
+      </div>
+    </div>
+
+    <div class="data-scroll tabular-nums">
+      <table class="data-table" id="customStrikeTable"></table>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SECTION 7: 30-TRADING-DAY INDEX BREAKOUT, GAP & VOLATILITY EXPANSION SCANNER
+       ========================================================================= -->
+  <section class="panel-card p-3 sm:p-3.5 mb-3" id="rangeScannerCard">
+    <div class="flex flex-wrap items-start justify-between gap-2.5 mb-3">
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-[14px] font-extrabold text-slate-900" id="rangeScannerHeading">
+            📈 30-Trading-Day Index Breakout, Gap &amp; Volatility Expansion Scanner
+          </h2>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300" id="rangeSourceBadge">
+            NIFTY 50 • 30D Snapshot
+          </span>
+        </div>
+        <p class="text-[11px] font-semibold text-slate-500">
+          <strong class="text-green-700">🟢 Bullish Breakout:</strong> Close &gt; Prev High &amp; Range ≥ 1.35× Avg &nbsp;|&nbsp;
+          <strong class="text-red-700">🔴 Bearish Breakdown:</strong> Close &lt; Prev Low &amp; Range ≥ 1.35× Avg &nbsp;|&nbsp;
+          <strong class="text-blue-700">⚡ Vol Expansion:</strong> Daily Range ≥ 1.35× 30D Avg Range
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex flex-wrap items-center gap-1.5 tabular-nums" id="rangeKpiPills"></div>
+
+      <div class="seg-pills" id="rangeFilterPills">
+        <button type="button" class="seg-btn" data-rf="SIGNALS" onclick="setRangeFilter('SIGNALS')" id="rangeTabSignals">All Signals</button>
+        <button type="button" class="seg-btn" data-rf="SURGE" onclick="setRangeFilter('SURGE')" id="rangeTabSurge">⚡ Volatility Surges</button>
+        <button type="button" class="seg-btn" data-rf="BULL" onclick="setRangeFilter('BULL')" id="rangeTabBull">🟢 Bullish</button>
+        <button type="button" class="seg-btn" data-rf="BEAR" onclick="setRangeFilter('BEAR')" id="rangeTabBear">🔴 Bearish</button>
+        <button type="button" class="seg-btn active" data-rf="ALL" onclick="setRangeFilter('ALL')" id="rangeTabAll">All 30 Days</button>
+      </div>
+    </div>
+
+    <div class="data-scroll tabular-nums">
+      <table class="data-table" id="rangeScannerTable"></table>
+    </div>
+  </section>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       SECTION 8: FYERS V3 1-CLICK OAUTH MODAL
+       ========================================================================= -->
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-card">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h2 class="text-[15px] font-extrabold text-slate-900">🔑 Fyers V3 1-Click Auth &amp; Token Generator</h2>
+        <button type="button" class="ctrl-btn min-h-[30px] px-2.5 py-0.5" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600 leading-relaxed">
+        <strong class="text-slate-900">One-Time Setup:</strong> Copy your Redirect URL below into <strong class="text-slate-900">myapi.fyers.in</strong>. Your Access Token stays stored locally until Fyers' daily <strong class="text-slate-900">6:30 AM IST</strong> session reset.
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="modalAppId" class="text-[11px] font-bold text-slate-500">1. Fyers App ID (e.g. XXXXX-100)</label>
+        <input type="text" id="modalAppId" class="ctrl-input w-full" placeholder="Enter Fyers App ID" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="modalSecretKey" class="text-[11px] font-bold text-slate-500">2. Fyers Secret Key (Saved locally)</label>
+        <div class="flex gap-1.5">
+          <input type="password" id="modalSecretKey" class="ctrl-input flex-1" placeholder="Enter Fyers Secret Key" />
+          <button type="button" class="ctrl-btn min-w-[42px]" onclick="togglePasswordField('modalSecretKey')">👁️</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="modalRedirectUri" class="text-[11px] font-bold text-slate-500">3. Redirect URL</label>
+        <div class="flex gap-1.5">
+          <input type="text" id="modalRedirectUri" class="ctrl-input flex-1" />
+          <button type="button" class="ctrl-btn btn-blue" onclick="copyRedirectUri()">📋 Copy</button>
+        </div>
+      </div>
+
+      <button type="button" class="ctrl-btn btn-dark w-full min-h-[40px] text-[13px]" onclick="startFyersOAuthLogin()">
+        🚀 Login to Fyers &amp; Get Auth Code
+      </button>
+
+      <div class="border-t border-slate-200 pt-2.5 flex flex-col gap-1.5">
+        <label for="manualAuthCodeInput" class="text-[11px] font-bold text-slate-500">
+          Paste redirected URL or raw <code class="bg-slate-100 px-1 rounded">auth_code</code>:
+        </label>
+        <div class="flex gap-1.5">
+          <input type="text" id="manualAuthCodeInput" class="ctrl-input flex-1" placeholder="Paste URL or auth_code..." />
+          <button type="button" class="ctrl-btn btn-blue" onclick="exchangeManualAuthCode()">Exchange</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SECTION 9: AUTOMATED E2E QA SUITE MODAL
+       ========================================================================= -->
+  <div class="modal-backdrop" id="qaModal" onclick="if(event.target===this) closeQaModal()">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[15px] font-extrabold text-slate-900">🧪 Automated E2E QA Suite</h2>
+          <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 tabular-nums" id="qaSummaryPill">Ready</span>
+        </div>
+        <button type="button" class="ctrl-btn min-h-[30px] px-2.5 py-0.5" onclick="closeQaModal()">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600">
+        <span>Verifies Custom ATM Entry (25700), 5 Strikes Up &amp; 5 Down (6 Paired Blocks / 11 Strikes), Weekly Expiry Selection &amp; Custom Date, BANK NIFTY &amp; SENSEX switching, Ladder Mode, Crossovers, Greeks &amp; Lot Sizes.</span>
+        <button type="button" class="ctrl-btn btn-dark min-h-[32px]" id="runQaBtn" onclick="runAutomatedQaSuite()">▶ Run All 9 E2E Tests</button>
+      </div>
+      <div id="qaResultsList" class="flex flex-col gap-1.5 max-h-[55vh] overflow-y-auto tabular-nums">
+        <div class="text-xs text-slate-500 text-center py-6 font-semibold">Click <strong>▶ Run All 9 E2E Tests</strong> to verify all index features.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       0. PWA SERVICE WORKER REGISTRATION, INSTALL PROMPT & OFFLINE DETECTION
+       ========================================================================= */
+    let deferredPwaPrompt = null;
+
+    if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        try {
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+            reg.update().catch(() => {});
+            reg.addEventListener("updatefound", () => {
+              const nextWorker = reg.installing;
+              if (!nextWorker) return;
+              nextWorker.addEventListener("statechange", () => {
+                if (nextWorker.state === "installed" && navigator.serviceWorker.controller) {
+                  nextWorker.postMessage({ type: "SKIP_WAITING" });
+                  showToast("🔄 Updated Service Worker activated!");
+                }
+              });
+            });
+          }).catch(() => {});
+        } catch (e) {}
+      });
+    }
+
+    async function forceRefreshServiceWorker() {
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            if (reg.active) reg.active.postMessage({ type: "CLEAR_CACHES" });
+            await reg.unregister();
+          }
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        state.historyCache.clear();
+        showToast("✅ Cleared Service Worker & cache! Reloading...");
+        setTimeout(() => {
+          try { window.location.reload(); } catch (e) {}
+        }, 650);
+      } catch (e) {
+        state.historyCache.clear();
+        showToast("✅ Cleared in-memory session cache");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const installBtn = document.getElementById("installBtn");
+      if (installBtn) installBtn.style.display = "inline-flex";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPwaPrompt = null;
+      const installBtn = document.getElementById("installBtn");
+      if (installBtn) installBtn.style.display = "none";
+      showToast("✅ Installed! Launch Index Matrix from your Home Screen.");
+    });
+
+    async function installPWA() {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      const { outcome } = await deferredPwaPrompt.userChoice;
+      if (outcome === "accepted") {
+        const installBtn = document.getElementById("installBtn");
+        if (installBtn) installBtn.style.display = "none";
+      }
+      deferredPwaPrompt = null;
+    }
+
+    function updateNetworkBanner() {
+      const banner = document.getElementById("offlineBanner");
+      if (banner) banner.classList.toggle("hidden", navigator.onLine);
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkBanner();
+      showToast("🌐 Back online!");
+    });
+    window.addEventListener("offline", () => {
+      updateNetworkBanner();
+      showToast("📡 Offline mode — using cached PWA shell");
+    });
+
+    /* =========================================================================
+       1. INDEX SPECIFICATIONS & GROUNDED DEC 10, 2026 BASELINE DATA
+       ========================================================================= */
+    const INDEX_CONFIGS = {
+      NIFTY: {
+        id: "NIFTY",
+        name: "NIFTY 50",
+        exchange: "NSE",
+        fyersSymbol: "NSE:NIFTY50-INDEX",
+        optPrefix: "NSE:NIFTY",
+        lotSize: 65,
+        expiryCycle: "Weekly Tue & Monthly Last Tue",
+        spotRoundStep: 50,
+        defaultAtm: 25700,
+        baseSpot: 25719.45,
+        basePrevClose: 25963.35,
+        baseChg: -243.90,
+        baseChp: -0.94,
+        baseIv: 0.145,
+        avgRangePts: 245,
+        expiries: [
+          { expiry: "1797328200", date: "15-Dec-2026", fyersCode: "26D15", dte: 5, isWeekly: true },
+          { expiry: "1797933000", date: "22-Dec-2026", fyersCode: "26D22", dte: 12, isWeekly: true },
+          { expiry: "1798537800", date: "29-Dec-2026", fyersCode: "26DEC", dte: 19, isWeekly: false },
+          { expiry: "1799142600", date: "05-Jan-2027", fyersCode: "27105", dte: 26, isWeekly: true },
+          { expiry: "1799747400", date: "12-Jan-2027", fyersCode: "27112", dte: 33, isWeekly: true },
+          { expiry: "1800352200", date: "19-Jan-2027", fyersCode: "27119", dte: 40, isWeekly: true }
+        ]
+      },
+      BANKNIFTY: {
+        id: "BANKNIFTY",
+        name: "BANK NIFTY",
+        exchange: "NSE",
+        fyersSymbol: "NSE:NIFTYBANK-INDEX",
+        optPrefix: "NSE:BANKNIFTY",
+        lotSize: 30,
+        expiryCycle: "Monthly Last Tue (SEBI)",
+        spotRoundStep: 100,
+        defaultAtm: 63800,
+        baseSpot: 63749.90,
+        basePrevClose: 64176.30,
+        baseChg: -426.40,
+        baseChp: -0.66,
+        baseIv: 0.165,
+        avgRangePts: 610,
+        expiries: [
+          { expiry: "1798537800", date: "29-Dec-2026", fyersCode: "26DEC", dte: 19, isWeekly: false },
+          { expiry: "1800957000", date: "26-Jan-2027", fyersCode: "27JAN", dte: 47, isWeekly: false },
+          { expiry: "1803376200", date: "23-Feb-2027", fyersCode: "27FEB", dte: 75, isWeekly: false }
+        ]
+      },
+      SENSEX: {
+        id: "SENSEX",
+        name: "SENSEX",
+        exchange: "BSE",
+        fyersSymbol: "BSE:SENSEX-INDEX",
+        optPrefix: "BSE:SENSEX",
+        lotSize: 20,
+        expiryCycle: "Weekly Thu & Monthly Last Thu",
+        spotRoundStep: 100,
+        defaultAtm: 83800,
+        baseSpot: 83839.77,
+        basePrevClose: 84512.45,
+        baseChg: -672.68,
+        baseChp: -0.80,
+        baseIv: 0.148,
+        avgRangePts: 760,
+        expiries: [
+          { expiry: "1797501000", date: "17-Dec-2026", fyersCode: "26D17", dte: 7, isWeekly: true },
+          { expiry: "1798105800", date: "24-Dec-2026", fyersCode: "26D24", dte: 14, isWeekly: true },
+          { expiry: "1798710600", date: "31-Dec-2026", fyersCode: "26DEC", dte: 21, isWeekly: false },
+          { expiry: "1799315400", date: "07-Jan-2027", fyersCode: "27107", dte: 28, isWeekly: true },
+          { expiry: "1799920200", date: "14-Jan-2027", fyersCode: "27114", dte: 35, isWeekly: true },
+          { expiry: "1800525000", date: "21-Jan-2027", fyersCode: "27121", dte: 42, isWeekly: true }
+        ]
+      }
+    };
+
+    const INDEX_ORDER = ["NIFTY", "BANKNIFTY", "SENSEX"];
+
+    /* =========================================================================
+       2. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeIndex: "NIFTY",
+      showCombinedBoard: false,
+      strikeDepth: 5, // 5 strikes up & 5 strikes down from ATM (default 11 strikes = 6 paired blocks)
+      strikeStep: 100, // 100 pt default step across all 3 indices (50 pt optional)
+      lookbackDays: 10,
+      priceBasis: "LTP", // "LTP" | "CLOSE"
+      matrixViewMode: "paired", // "paired" | "ladder"
+      ladderFilter: "BOTH", // "BOTH" | "OTM" | "CE" | "PE"
+      highlightHistorical: false,
+      rangeFilter: "ALL",
+      isLiveMode: false,
+      isFetchingMatrix: false,
+      isFrozen: false,
+      tokenExpiresAt: 0,
+      lastApiError: "",
+      countdown: 15,
+      loopTimer: null,
+      toastTimer: null,
+      historyCache: new Map(),
+
+      indiaVix: { lp: 14.22, chp: 0.69 },
+
+      // Per-index dynamic state
+      indices: {},
+
+      // Copilot state
+      copilotTab: "confluence",
+      copilotCollapsed: false,
+      copilotSide: "AUTO",
+      greeksSideFilter: "ALL",
+      calcSelectedLeg: "",
+      activeInspectorLeg: ""
+    };
+
+    /* =========================================================================
+       3. UTILITIES (FORMATTING, PRNG, BLACK-SCHOLES, CLIPBOARD, SHA-256)
+       ========================================================================= */
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Number(v).toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtOpt(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      const n = Number(v);
+      return n >= 100 ? n.toFixed(2).replace(/\.00$/, "") : n.toFixed(2);
+    }
+
+    function fmtInt(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Math.round(Number(v)).toLocaleString("en-IN");
+    }
+
+    function fmtCompactOi(val) {
+      if (!val || Number.isNaN(val)) return "0";
+      if (val >= 1e7) return (val / 1e7).toFixed(2) + "Cr";
+      if (val >= 1e5) return (val / 1e5).toFixed(1) + "L";
+      if (val >= 1e3) return (val / 1e3).toFixed(1) + "K";
+      return String(Math.round(val));
+    }
+
+    function fmtPct(p) {
+      if (p === null || p === undefined || Number.isNaN(Number(p))) return "—";
+      const n = Number(p);
+      return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+    }
+
+    function fmtSigned(v, dec = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      const n = Number(v);
+      return `${n > 0 ? "+" : ""}${n.toFixed(dec)}`;
+    }
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function formatDateDDMMYYYY(d) {
+      return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    }
+
+    function formatDateYYYYMMDD(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getLastNTradingDatesFromDec10(count) {
+      const dates = [];
+      const cur = new Date(2026, 11, 10); // Dec 10, 2026
+      while (dates.length < count) {
+        if (cur.getDay() !== 0 && cur.getDay() !== 6) dates.push(new Date(cur.getTime()));
+        cur.setDate(cur.getDate() - 1);
+      }
+      return dates.reverse();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function togglePasswordField(id) {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function toggleMobileApiBar() {
+      const row = document.getElementById("fyersCredRow");
+      const btn = document.getElementById("mobileApiToggleBtn");
+      if (!row) return;
+      const isOpen = row.classList.toggle("mobile-open");
+      if (btn) btn.textContent = isOpen ? "✕ Hide API" : "⚙️ Fyers API";
+    }
+
+    function normCdf(x) {
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const sign = x < 0 ? -1 : 1;
+      const absX = Math.abs(x) / Math.sqrt(2);
+      const t = 1.0 / (1.0 + p * absX);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
+      return 0.5 * (1.0 + sign * y);
+    }
+
+    function normPdf(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+    }
+
+    function blackScholesPriceAndGreeks(spot, strike, type, dteDays, ivDec, r = 0.068) {
+      const S = Math.max(spot, 1);
+      const K = Math.max(strike, 1);
+      const T = Math.max(dteDays, 0.4) / 365;
+      const sigma = Math.max(ivDec, 0.08);
+      const sqrtT = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+      const d2 = d1 - sigma * sqrtT;
+      const pdfD1 = normPdf(d1);
+
+      let price;
+      if (type === "CE") {
+        price = S * normCdf(d1) - K * Math.exp(-r * T) * normCdf(d2);
+      } else {
+        price = K * Math.exp(-r * T) * normCdf(-d2) - S * normCdf(-d1);
+      }
+      price = Math.max(0.5, Number(price.toFixed(2)));
+
+      const delta = type === "CE" ? normCdf(d1) : normCdf(d1) - 1;
+      const gamma = pdfD1 / (S * sigma * sqrtT);
+      const vega = (S * pdfD1 * sqrtT) / 100;
+      const thetaAnnual = type === "CE"
+        ? -(S * pdfD1 * sigma) / (2 * sqrtT) - r * K * Math.exp(-r * T) * normCdf(d2)
+        : -(S * pdfD1 * sigma) / (2 * sqrtT) + r * K * Math.exp(-r * T) * normCdf(-d2);
+
+      return {
+        price,
+        iv: Number((sigma * 100).toFixed(1)),
+        delta: Number(delta.toFixed(2)),
+        gamma: Number(gamma.toFixed(5)),
+        theta: Number((thetaAnnual / 365).toFixed(2)),
+        vega: Number(vega.toFixed(2))
+      };
+    }
+
+    function classifyOiRegime(chg, oich) {
+      if (chg > 0 && oich < 0) return { code: "SC", label: "🚀 Short Covering", cls: "bg-purple-100 text-purple-800 border-purple-300" };
+      if (chg > 0 && oich > 0) return { code: "LB", label: "🟢 Long Buildup", cls: "bg-green-100 text-green-800 border-green-300" };
+      if (chg <= 0 && oich > 0) return { code: "SB", label: "🔴 Writing Wall", cls: "bg-red-100 text-red-800 border-red-300" };
+      return { code: "LU", label: "⚪ Long Unwinding", cls: "bg-slate-100 text-slate-600 border-slate-300" };
+    }
+
+    /* =========================================================================
+       4. PER-INDEX DATA BUILDER & CUSTOM ATM LEVEL ENGINE
+       ========================================================================= */
+    function loadSavedAtm(idxId) {
+      try {
+        const v = Number(localStorage.getItem(`idx_custom_atm_${idxId}`));
+        if (v && !Number.isNaN(v) && v > 0) return v;
+      } catch (e) {}
+      return INDEX_CONFIGS[idxId].defaultAtm;
+    }
+
+    function saveCustomAtm(idxId, atmVal) {
+      try { localStorage.setItem(`idx_custom_atm_${idxId}`, String(atmVal)); } catch (e) {}
+    }
+
+    function loadSavedExpiry(idxId) {
+      try {
+        const v = localStorage.getItem(`idx_selected_expiry_${idxId}`);
+        if (v) return v;
+      } catch (e) {}
+      return INDEX_CONFIGS[idxId].expiries[0].expiry;
+    }
+
+    function saveSelectedExpiry(idxId, expiryVal) {
+      try { localStorage.setItem(`idx_selected_expiry_${idxId}`, String(expiryVal)); } catch (e) {}
+    }
+
+    function buildFyersExpiryCode(dateObj, isMonthly = false) {
+      const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      const weeklyMonCodes = ["1","2","3","4","5","6","7","8","9","O","N","D"];
+      const yy = String(dateObj.getFullYear()).slice(-2);
+      const mIdx = dateObj.getMonth();
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      return isMonthly ? `${yy}${months[mIdx]}` : `${yy}${weeklyMonCodes[mIdx]}${dd}`;
+    }
+
+    function formatExpiryLabel(dateObj) {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${String(dateObj.getDate()).padStart(2, "0")}-${months[dateObj.getMonth()]}-${dateObj.getFullYear()}`;
+    }
+
+    function parseFyersExpiryDate(dateStr) {
+      const s = String(dateStr || "").trim();
+      const m1 = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (m1) return new Date(Number(m1[3]), Number(m1[2]) - 1, Number(m1[1]));
+      const monMap = { JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11 };
+      const m2 = s.match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/);
+      if (m2 && monMap[m2[2].toUpperCase()] !== undefined) {
+        return new Date(Number(m2[3]), monMap[m2[2].toUpperCase()], Number(m2[1]));
+      }
+      return null;
+    }
+
+    function isMonthlyExpiryDate(dateObj) {
+      const nextWeek = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + 7);
+      return nextWeek.getMonth() !== dateObj.getMonth();
+    }
+
+    function buildStrikesForIndex(atm, depth, step, pinnedStrikes = []) {
+      const core = [];
+      for (let i = -depth; i <= depth; i++) {
+        core.push(Math.round(atm + i * step));
+      }
+      const all = Array.from(new Set([...core, ...pinnedStrikes])).sort((a, b) => a - b);
+      return { core, all };
+    }
+
+    function buildIndexSnapshot(idxId) {
+      const cfg = INDEX_CONFIGS[idxId];
+      const existing = state.indices[idxId];
+      const customAtm = existing ? existing.atmStrike : loadSavedAtm(idxId);
+      const pinnedStrikes = existing ? existing.pinnedStrikes : [];
+      const expiryList = existing?.expiries?.length ? existing.expiries : cfg.expiries.map(e => ({ ...e }));
+      const preferredExpiry = existing?.selectedExpiry || loadSavedExpiry(idxId);
+      const activeExp = expiryList.find(e => String(e.expiry) === String(preferredExpiry)) || expiryList[0];
+
+      const rng = createRng(hashString(`${idxId}_IDX_SNAPSHOT_2026_V1`));
+      const dates = getLastNTradingDatesFromDec10(31);
+
+      // Build realistic 31-day spot history ending at Dec 10, 2026 exact spot
+      const closes = [cfg.baseSpot];
+      for (let i = 1; i < dates.length; i++) {
+        const stepPct = i === 1 ? (cfg.baseChp / 100) : ((rng() - 0.49) * 0.0145);
+        closes.unshift(Number((closes[0] / (1 + stepPct)).toFixed(2)));
+      }
+
+      const rawRangeRows = [];
+      let vixWalk = state.indiaVix.lp;
+      const vixSeries = [vixWalk];
+      for (let i = 1; i < dates.length; i++) {
+        vixWalk = Number(Math.max(10.5, Math.min(22, vixWalk + (rng() - 0.5) * 0.85)).toFixed(2));
+        vixSeries.unshift(vixWalk);
+      }
+
+      const bullDays = new Set([6, 17, 25]);
+      const bearDays = new Set([11, 21, 29]);
+
+      for (let i = 0; i < dates.length; i++) {
+        const prev = i > 0 ? rawRangeRows[i - 1] : null;
+        const isToday = i === dates.length - 1;
+        const closeP = isToday ? cfg.baseSpot : closes[i];
+        const prevC = isToday ? cfg.basePrevClose : (prev ? prev.closePrice : closeP * 1.003);
+        let openP = prev ? Number((prevC * (1 + (rng() - 0.48) * 0.006)).toFixed(2)) : Number((closeP * 1.002).toFixed(2));
+        let rangePts = cfg.avgRangePts * (0.68 + rng() * 0.65);
+
+        if (prev && bullDays.has(i)) {
+          rangePts = cfg.avgRangePts * (1.42 + rng() * 0.45);
+          openP = Number((prev.highPrice * 0.999).toFixed(2));
+        } else if (prev && bearDays.has(i)) {
+          rangePts = cfg.avgRangePts * (1.45 + rng() * 0.45);
+          openP = Number((prev.lowPrice * 1.001).toFixed(2));
+        }
+
+        let highP = Number((Math.max(openP, closeP) + rangePts * (0.28 + rng() * 0.35)).toFixed(2));
+        let lowP = Number((Math.min(openP, closeP) - rangePts * (0.28 + rng() * 0.35)).toFixed(2));
+
+        if (prev && bullDays.has(i) && closeP <= prev.highPrice) {
+          highP = Number((prev.highPrice + rangePts * 0.6).toFixed(2));
+        }
+        if (prev && bearDays.has(i) && closeP >= prev.lowPrice) {
+          lowP = Number((prev.lowPrice - rangePts * 0.6).toFixed(2));
+        }
+
+        rawRangeRows.push({
+          dateKey: formatDateYYYYMMDD(dates[i]),
+          displayDate: formatDateDDMMYYYY(dates[i]),
+          openPrice: openP,
+          highPrice: highP,
+          lowPrice: lowP,
+          closePrice: closeP,
+          prevClose: prevC,
+          gapPts: Number((openP - prevC).toFixed(2)),
+          gapPct: Number((((openP - prevC) / prevC) * 100).toFixed(2)),
+          rangePts: Number((highP - lowP).toFixed(2)),
+          vix: vixSeries[i]
+        });
+      }
+
+      // Evaluate 30-day Range/Breakout Scanner
+      const avgRange30 = rawRangeRows.reduce((s, r) => s + r.rangePts, 0) / rawRangeRows.length;
+      const evaluatedRange = [];
+      for (let i = 0; i < rawRangeRows.length; i++) {
+        const cur = rawRangeRows[i];
+        const prev = i > 0 ? rawRangeRows[i - 1] : null;
+        const rangeRatio = cur.rangePts / Math.max(avgRange30, 1);
+        const isVolSurge = rangeRatio >= 1.35;
+        const isBullBreakout = isVolSurge && prev && cur.closePrice > prev.highPrice;
+        const isBearBreakdown = isVolSurge && prev && cur.closePrice < prev.lowPrice;
+        evaluatedRange.push({
+          ...cur,
+          prevHigh: prev ? prev.highPrice : null,
+          prevLow: prev ? prev.lowPrice : null,
+          rangeRatio,
+          isVolSurge,
+          isBullBreakout,
+          isBearBreakdown,
+          signal: isBullBreakout ? "BULL" : isBearBreakdown ? "BEAR" : isVolSurge ? "SURGE" : "NONE"
+        });
+      }
+
+      const rangeRowsDesc = evaluatedRange.slice(-30).reverse();
+
+      // Build daywise options matrix for lookbackDays
+      const { core, all } = buildStrikesForIndex(customAtm, state.strikeDepth, state.strikeStep, pinnedStrikes);
+      const slice = evaluatedRange.slice(-Math.min(state.lookbackDays, evaluatedRange.length));
+
+      const daywiseRows = slice.map((day, idx) => {
+        const isToday = idx === slice.length - 1;
+        const dte = activeExp.dte + (slice.length - 1 - idx);
+        const options = {};
+
+        all.forEach(k => {
+          const ceClose = blackScholesPriceAndGreeks(day.closePrice, k, "CE", dte, cfg.baseIv).price;
+          const ceLtp = Number(Math.max(0.5, ceClose * (1 + (rng() - 0.5) * 0.025)).toFixed(2));
+          const ceHigh = Number(Math.max(ceLtp, ceClose, blackScholesPriceAndGreeks(day.highPrice, k, "CE", dte, cfg.baseIv * 1.05).price).toFixed(2));
+          const ceLow = Number(Math.max(0.25, Math.min(ceLtp, ceClose, blackScholesPriceAndGreeks(day.lowPrice, k, "CE", dte, cfg.baseIv * 0.95).price)).toFixed(2));
+
+          const peClose = blackScholesPriceAndGreeks(day.closePrice, k, "PE", dte, cfg.baseIv).price;
+          const peLtp = Number(Math.max(0.5, peClose * (1 + (rng() - 0.5) * 0.025)).toFixed(2));
+          const peHigh = Number(Math.max(peLtp, peClose, blackScholesPriceAndGreeks(day.lowPrice, k, "PE", dte, cfg.baseIv * 1.05).price).toFixed(2));
+          const peLow = Number(Math.max(0.25, Math.min(peLtp, peClose, blackScholesPriceAndGreeks(day.highPrice, k, "PE", dte, cfg.baseIv * 0.95).price)).toFixed(2));
+
+          const ceOi = Math.round((800000 + rng() * 4500000) * Math.exp(-Math.abs(k - customAtm) / (cfg.avgRangePts * 1.6)));
+          const peOi = Math.round((800000 + rng() * 4500000) * Math.exp(-Math.abs(k - customAtm) / (cfg.avgRangePts * 1.6)));
+          const ceChgOi = Math.round((rng() - 0.38) * ceOi * 0.25);
+          const peChgOi = Math.round((rng() - 0.42) * peOi * 0.25);
+
+          options[k] = {
+            CE: {
+              o: Number(((ceHigh + ceLow) / 2).toFixed(2)),
+              h: ceHigh,
+              l: ceLow,
+              ltp: ceLtp,
+              close: ceClose,
+              prevClose: ceClose,
+              prevTickLtp: ceLtp,
+              vol: Math.round(ceOi * (0.6 + rng() * 0.9)),
+              oi: ceOi,
+              chgOi: ceChgOi,
+              sym: `${cfg.optPrefix}${activeExp.fyersCode}${k}CE`
+            },
+            PE: {
+              o: Number(((peHigh + peLow) / 2).toFixed(2)),
+              h: peHigh,
+              l: peLow,
+              ltp: peLtp,
+              close: peClose,
+              prevClose: peClose,
+              prevTickLtp: peLtp,
+              vol: Math.round(peOi * (0.6 + rng() * 0.9)),
+              oi: peOi,
+              chgOi: peChgOi,
+              sym: `${cfg.optPrefix}${activeExp.fyersCode}${k}PE`
+            }
+          };
+        });
+
+        return {
+          dateKey: day.dateKey,
+          displayDate: day.displayDate,
+          isToday,
+          spotOpen: day.openPrice,
+          spotHigh: day.highPrice,
+          spotLow: day.lowPrice,
+          spotLast: day.closePrice,
+          spotClose: day.closePrice,
+          spotChp: Number((((day.closePrice - day.prevClose) / Math.max(day.prevClose, 1)) * 100).toFixed(2)),
+          options
+        };
+      });
+
+      // Set prevClose for each option contract from the prior trading session
+      for (let r = 1; r < daywiseRows.length; r++) {
+        all.forEach(k => {
+          ["CE", "PE"].forEach(tp => {
+            if (daywiseRows[r - 1].options[k]?.[tp]) {
+              daywiseRows[r].options[k][tp].prevClose = daywiseRows[r - 1].options[k][tp].ltp;
+            }
+          });
+        });
+      }
+
+      // Build today's live legs, Greeks, OI Walls & PCR
+      const todayRow = daywiseRows[daywiseRows.length - 1];
+      const prevRow = daywiseRows.length >= 2 ? daywiseRows[daywiseRows.length - 2] : null;
+      const legsByKey = new Map();
+      let totalCallOi = 0, totalPutOi = 0;
+      let maxCall = { strike: customAtm + state.strikeStep, oi: -1 };
+      let maxPut = { strike: customAtm - state.strikeStep, oi: -1 };
+
+      all.forEach(k => {
+        ["CE", "PE"].forEach(tp => {
+          const c = todayRow.options[k][tp];
+          const prevLtp = prevRow?.options[k]?.[tp]?.ltp ?? c.prevClose ?? c.ltp;
+          const chg = Number((c.ltp - prevLtp).toFixed(2));
+          const chgPct = prevLtp > 0 ? Number(((chg / prevLtp) * 100).toFixed(2)) : 0;
+          const g = blackScholesPriceAndGreeks(todayRow.spotLast, k, tp, activeExp.dte, cfg.baseIv);
+          const spreadPct = Number((0.45 + rng() * 0.95).toFixed(2));
+          const halfSp = Math.max(0.05, Number(((c.ltp * (spreadPct / 100)) / 2).toFixed(2)));
+
+          if (tp === "CE") {
+            totalCallOi += c.oi;
+            if (c.oi > maxCall.oi) maxCall = { strike: k, oi: c.oi };
+          } else {
+            totalPutOi += c.oi;
+            if (c.oi > maxPut.oi) maxPut = { strike: k, oi: c.oi };
+          }
+
+          legsByKey.set(`${k}_${tp}`, {
+            strike: k,
+            type: tp,
+            ltp: c.ltp,
+            chg,
+            chgPct,
+            bid: Math.max(0.05, Number((c.ltp - halfSp).toFixed(2))),
+            ask: Number((c.ltp + halfSp).toFixed(2)),
+            spreadPct,
+            iv: g.iv,
+            delta: g.delta,
+            gamma: g.gamma,
+            theta: g.theta,
+            vega: g.vega,
+            oi: c.oi,
+            oich: c.chgOi,
+            oiRegime: classifyOiRegime(chg, c.chgOi),
+            sym: c.sym
+          });
+        });
+      });
+
+      const atmCe = todayRow.options[customAtm]?.CE?.ltp || 0;
+      const atmPe = todayRow.options[customAtm]?.PE?.ltp || 0;
+      const down100Pe = todayRow.options[customAtm - 100]?.PE?.ltp ?? todayRow.options[customAtm - state.strikeStep]?.PE?.ltp ?? 0;
+      const up100Ce = todayRow.options[customAtm + 100]?.CE?.ltp ?? todayRow.options[customAtm + state.strikeStep]?.CE?.ltp ?? 0;
+
+      state.indices[idxId] = {
+        id: idxId,
+        spot: cfg.baseSpot,
+        prevClose: cfg.basePrevClose,
+        chg: cfg.baseChg,
+        chp: cfg.baseChp,
+        high: todayRow.spotHigh,
+        low: todayRow.spotLow,
+        open: todayRow.spotOpen,
+        vwap: Number(((todayRow.spotHigh + todayRow.spotLow + todayRow.spotLast) / 3).toFixed(2)),
+        orb15High: Number((todayRow.spotOpen + cfg.avgRangePts * 0.25).toFixed(2)),
+        orb15Low: Number((todayRow.spotOpen - cfg.avgRangePts * 0.25).toFixed(2)),
+        atmStrike: customAtm,
+        selectedExpiry: activeExp.expiry,
+        activeExpiryObj: activeExp,
+        expiries: expiryList,
+        dteDays: activeExp.dte,
+        coreStrikes: core,
+        allStrikes: all,
+        pinnedStrikes,
+        daywiseRows,
+        rangeRows: rangeRowsDesc,
+        avgRange30: Number(avgRange30.toFixed(1)),
+        pcr: Number((totalPutOi / Math.max(totalCallOi, 1)).toFixed(2)),
+        atmStraddle: Number((atmCe + atmPe).toFixed(2)),
+        atmCeLtp: atmCe,
+        atmPeLtp: atmPe,
+        down100PeLtp: down100Pe,
+        up100CeLtp: up100Ce,
+        maxCallWallStrike: maxCall.strike,
+        maxCallWallOi: maxCall.oi,
+        maxPutWallStrike: maxPut.strike,
+        maxPutWallOi: maxPut.oi,
+        legsByKey,
+        liveCrossoverEvents: []
+      };
+    }
+
+    function getActiveIdx() {
+      return state.indices[state.activeIndex];
+    }
+
+    function getDisplayOptPrice(cell) {
+      if (!cell) return null;
+      return state.priceBasis === "CLOSE" ? (cell.close ?? cell.ltp ?? null) : (cell.ltp ?? cell.close ?? null);
+    }
+
+    /* =========================================================================
+       5. ATM LEVEL & INDEX SWITCHING CONTROLS
+       ========================================================================= */
+    function selectIndex(idxId) {
+      if (!INDEX_CONFIGS[idxId]) return;
+      state.activeIndex = idxId;
+      const idx = getActiveIdx();
+      state.calcSelectedLeg = `${idx.atmStrike}_CE`;
+      state.activeInspectorLeg = `${idx.atmStrike}_CE`;
+      syncAtmControlBar();
+      populateExpiryDropdown();
+      syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      renderAll();
+      if (state.isLiveMode) fetchLiveIndexChainAndHistory(idxId);
+    }
+
+    function setIndexAtm(idxId, newAtm, event) {
+      if (event) event.stopPropagation();
+      const val = Math.round(Number(newAtm));
+      if (!val || Number.isNaN(val) || val <= 0) {
+        showToast("⚠️ Enter a valid positive ATM strike level");
+        return;
+      }
+      state.indices[idxId].atmStrike = val;
+      saveCustomAtm(idxId, val);
+      buildIndexSnapshot(idxId);
+      if (idxId === state.activeIndex) {
+        state.calcSelectedLeg = `${val}_CE`;
+        state.activeInspectorLeg = `${val}_CE`;
+        syncAtmControlBar();
+        syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      }
+      renderAll();
+      showToast(`🎯 ${INDEX_CONFIGS[idxId].name} ATM set to ${val} (Tracking ${val - 100} PE & ${val + 100} CE)`);
+      if (state.isLiveMode && idxId === state.activeIndex) fetchLiveIndexChainAndHistory(idxId);
+    }
+
+    function nudgeIndexAtm(idxId, delta, event) {
+      if (event) event.stopPropagation();
+      const cur = state.indices[idxId].atmStrike;
+      setIndexAtm(idxId, cur + delta);
+    }
+
+    function autoResetIndexAtm(idxId, event) {
+      if (event) event.stopPropagation();
+      const cfg = INDEX_CONFIGS[idxId];
+      const spot = state.indices[idxId].spot;
+      const autoAtm = Math.round(spot / cfg.spotRoundStep) * cfg.spotRoundStep;
+      setIndexAtm(idxId, autoAtm);
+    }
+
+    function applyActiveAtmInput() {
+      const inp = document.getElementById("activeAtmInput");
+      if (!inp) return;
+      setIndexAtm(state.activeIndex, inp.value);
+    }
+
+    function nudgeActiveAtm(delta) {
+      nudgeIndexAtm(state.activeIndex, delta);
+    }
+
+    function resetActiveAtmToSpot() {
+      autoResetIndexAtm(state.activeIndex);
+    }
+
+    function syncAtmControlBar() {
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const idx = getActiveIdx();
+      document.getElementById("atmBarIndexLabel").textContent = `🎯 ${cfg.name} ATM Level:`;
+      document.getElementById("activeAtmInput").value = idx.atmStrike;
+      document.getElementById("activeAtmInput").step = cfg.spotRoundStep;
+      const show50 = cfg.spotRoundStep === 50;
+      document.getElementById("nudgeMinus50Btn").classList.toggle("hidden", !show50);
+      document.getElementById("nudgePlus50Btn").classList.toggle("hidden", !show50);
+    }
+
+    function setStrikeDepth(depth) {
+      state.strikeDepth = Number(depth);
+      document.querySelectorAll("#strikeSpanPills .seg-btn").forEach(b =>
+        b.classList.toggle("active", Number(b.getAttribute("data-depth")) === state.strikeDepth)
+      );
+      INDEX_ORDER.forEach(id => buildIndexSnapshot(id));
+      renderAll();
+      const totalPts = state.strikeDepth * state.strikeStep;
+      showToast(`📏 Strike depth set to ±${state.strikeDepth} strikes (±${totalPts} pts • ${state.strikeDepth} Up / ${state.strikeDepth} Down)`);
+    }
+
+    function setStrikeStep(step) {
+      state.strikeStep = Number(step);
+      document.querySelectorAll("#strikeStepPills .seg-btn").forEach(b =>
+        b.classList.toggle("active", Number(b.getAttribute("data-step")) === state.strikeStep)
+      );
+      INDEX_ORDER.forEach(id => buildIndexSnapshot(id));
+      renderAll();
+      showToast(`📏 Strike step set to ${state.strikeStep} pts`);
+    }
+
+    function applyCustomStrikeFromInput() {
+      const inp = document.getElementById("customStrikeInput");
+      const typeSel = document.getElementById("customStrikeType");
+      const val = Math.round(Number(inp?.value));
+      if (!val || Number.isNaN(val) || val <= 0) {
+        showToast("⚠️ Enter a valid extra strike price");
+        return;
+      }
+      const idx = getActiveIdx();
+      if (!idx.pinnedStrikes.includes(val)) {
+        idx.pinnedStrikes.push(val);
+        idx.pinnedStrikes.sort((a, b) => a - b);
+      }
+      buildIndexSnapshot(state.activeIndex);
+      const tp = typeSel?.value === "PE" ? "PE" : "CE";
+      state.activeInspectorLeg = `${val}_${tp}`;
+      renderAll();
+      showToast(`📌 Pinned extra strike ${val} ${typeSel?.value || "CE/PE"} to ${INDEX_CONFIGS[state.activeIndex].name} Matrix`);
+    }
+
+    function removePinnedStrike(strike) {
+      const idx = getActiveIdx();
+      idx.pinnedStrikes = idx.pinnedStrikes.filter(k => k !== strike);
+      buildIndexSnapshot(state.activeIndex);
+      renderAll();
+    }
+
+    function toggleCombinedBoard() {
+      state.showCombinedBoard = !state.showCombinedBoard;
+      document.getElementById("combinedBoardSection").classList.toggle("hidden", !state.showCombinedBoard);
+      if (state.showCombinedBoard) renderCombinedBoard();
+    }
+
+    /* =========================================================================
+       6. RENDER MULTI-INDEX COMMAND DECK & COMBINED ±100PT BOARD
+       ========================================================================= */
+    function renderMultiIndexDeck() {
+      const deck = document.getElementById("multiIndexDeck");
+      if (!deck) return;
+
+      deck.innerHTML = INDEX_ORDER.map(id => {
+        const cfg = INDEX_CONFIGS[id];
+        const idx = state.indices[id];
+        const isActive = id === state.activeIndex;
+        const pctCls = idx.chp >= 0 ? "bg-green-100 text-green-800 border-green-300" : "bg-red-100 text-red-800 border-red-300";
+        const expObj = idx.activeExpiryObj || idx.expiries[0];
+
+        return `
+          <div class="index-deck-card ${isActive ? "active-index" : ""}" onclick="selectIndex('${id}')">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[14.5px] font-black text-slate-900">${cfg.name}</span>
+                <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${cfg.exchange} • Lot ${cfg.lotSize}</span>
+                ${isActive ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-600 text-white">ACTIVE</span>` : ""}
+              </div>
+              <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded border ${pctCls}">
+                ${fmtSigned(idx.chg)} (${fmtPct(idx.chp)})
+              </span>
+            </div>
+
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-[18px] font-black text-slate-900">${fmtNum(idx.spot)}</span>
+              <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+                <span>PCR <strong class="${idx.pcr >= 1 ? "text-green-700" : "text-red-700"}">${idx.pcr.toFixed(2)}</strong></span>
+                <span>Straddle <strong class="text-blue-700">₹${fmtOpt(idx.atmStraddle)}</strong></span>
+              </div>
+            </div>
+
+            <!-- Inline Editable Weekly/Monthly Expiry Selector -->
+            <div class="flex items-center justify-between gap-1.5 bg-indigo-50/60 border border-indigo-200 rounded-lg px-2 py-1" onclick="event.stopPropagation()">
+              <span class="text-[10.5px] font-extrabold text-indigo-900 uppercase">📅 Expiry</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[9.5px] font-black px-1.5 py-0.5 rounded ${expObj.isWeekly ? "bg-emerald-600 text-white" : "bg-slate-700 text-white"}">${expObj.isWeekly ? "WEEKLY" : "MONTHLY"}</span>
+                <select
+                  class="text-[11px] font-extrabold bg-white border border-indigo-300 rounded px-1.5 py-0.5 text-slate-800 cursor-pointer"
+                  onchange="selectIndexExpiry('${id}', this.value, event)"
+                  title="Select Weekly or Monthly Expiry for ${cfg.name}"
+                >
+                  ${idx.expiries.map(e => `
+                    <option value="${e.expiry}" ${String(e.expiry) === String(idx.selectedExpiry) ? "selected" : ""}>
+                      ${e.date} (${e.isWeekly ? "W" : "M"} • ${e.dte}d)
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+            </div>
+
+            <!-- Inline Editable ATM Level Control -->
+            <div class="flex items-center justify-between gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" onclick="event.stopPropagation()">
+              <span class="text-[10.5px] font-extrabold text-slate-600 uppercase">ATM Level</span>
+              <div class="flex items-center gap-1">
+                <button type="button" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10.5px] font-extrabold hover:bg-slate-100" onclick="nudgeIndexAtm('${id}', -100, event)">-100</button>
+                <input
+                  type="number"
+                  step="${cfg.spotRoundStep}"
+                  value="${idx.atmStrike}"
+                  class="w-[74px] text-center text-[12px] font-black bg-white border border-blue-300 rounded px-1 py-0.5"
+                  onchange="setIndexAtm('${id}', this.value, event)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); setIndexAtm('${id}', this.value, event);}"
+                />
+                <button type="button" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10.5px] font-extrabold hover:bg-slate-100" onclick="nudgeIndexAtm('${id}', 100, event)">+100</button>
+                <button type="button" class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-extrabold hover:bg-blue-100" onclick="autoResetIndexAtm('${id}', event)" title="Snap ATM to live spot">Auto</button>
+              </div>
+            </div>
+
+            <!-- Quick ±100pt PE / ATM / CE Preview -->
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[10.5px]">
+              <div class="rounded-md bg-red-50 border border-red-200 py-1 px-1">
+                <div class="font-bold text-red-800">${idx.atmStrike - 100} PE <span class="opacity-70">(-100)</span></div>
+                <div class="font-black text-red-900 text-[12px]">₹${fmtOpt(idx.down100PeLtp)}</div>
+              </div>
+              <div class="rounded-md bg-slate-100 border border-slate-300 py-1 px-1">
+                <div class="font-bold text-slate-700">${idx.atmStrike} PE / CE</div>
+                <div class="font-black text-slate-900 text-[11.5px]">₹${fmtOpt(idx.atmPeLtp)} / ₹${fmtOpt(idx.atmCeLtp)}</div>
+              </div>
+              <div class="rounded-md bg-green-50 border border-green-200 py-1 px-1">
+                <div class="font-bold text-green-800">${idx.atmStrike + 100} CE <span class="opacity-70">(+100)</span></div>
+                <div class="font-black text-green-900 text-[12px]">₹${fmtOpt(idx.up100CeLtp)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCombinedBoard() {
+      const tbl = document.getElementById("combinedBoardTable");
+      if (!tbl) return;
+
+      let html = `
+        <thead>
+          <tr>
+            <th>Index</th>
+            <th>Expiry</th>
+            <th>Spot LTP</th>
+            <th>Chg %</th>
+            <th>Entered ATM</th>
+            <th class="text-red-800">ATM - 100 PE</th>
+            <th class="text-red-800">ATM PE</th>
+            <th class="text-green-800">ATM CE</th>
+            <th class="text-green-800">ATM + 100 CE</th>
+            <th>ATM Straddle</th>
+            <th>±100 Strangle</th>
+            <th>PCR</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      INDEX_ORDER.forEach(id => {
+        const cfg = INDEX_CONFIGS[id];
+        const idx = state.indices[id];
+        const expObj = idx.activeExpiryObj || idx.expiries[0];
+        const strangle = Number((idx.down100PeLtp + idx.up100CeLtp).toFixed(2));
+        html += `
+          <tr class="${id === state.activeIndex ? "bg-blue-50/40" : ""}">
+            <td class="font-black text-slate-900">${cfg.name} <span class="text-[10px] text-slate-400">${cfg.exchange}</span></td>
+            <td class="font-bold text-indigo-900">${expObj.date} <span class="text-[9.5px] font-black px-1 py-0.5 rounded ${expObj.isWeekly ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">${expObj.isWeekly ? "W" : "M"} • ${expObj.dte}d</span></td>
+            <td class="font-extrabold text-slate-900">${fmtNum(idx.spot)}</td>
+            <td class="font-bold ${idx.chp >= 0 ? "text-green-700" : "text-red-700"}">${fmtPct(idx.chp)}</td>
+            <td class="font-black text-blue-700">${idx.atmStrike}</td>
+            <td class="font-extrabold text-red-800 bg-red-50/40">${idx.atmStrike - 100} PE • ₹${fmtOpt(idx.down100PeLtp)}</td>
+            <td class="font-bold text-red-700">₹${fmtOpt(idx.atmPeLtp)}</td>
+            <td class="font-bold text-green-700">₹${fmtOpt(idx.atmCeLtp)}</td>
+            <td class="font-extrabold text-green-800 bg-green-50/40">${idx.atmStrike + 100} CE • ₹${fmtOpt(idx.up100CeLtp)}</td>
+            <td class="font-black text-slate-900">₹${fmtOpt(idx.atmStraddle)}</td>
+            <td class="font-black text-indigo-800">₹${fmtOpt(strangle)}</td>
+            <td class="font-bold ${idx.pcr >= 1 ? "text-green-700" : "text-red-700"}">${idx.pcr.toFixed(2)}</td>
+            <td><button type="button" class="ctrl-btn btn-blue min-h-[26px] py-0.5 text-[10.5px]" onclick="selectIndex('${id}')">Focus</button></td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+    }
+
+    /* =========================================================================
+       7. EXCEL-STYLE DAYWISE OPTIONS MATRIX & CROSSOVER ENGINE
+       ========================================================================= */
+    function evaluateCellCrossover(cell) {
+      const price = getDisplayOptPrice(cell);
+      if (!cell || price === null) return null;
+      const ltp = Number(price);
+      const low = cell.l ?? ltp;
+      const prevC = cell.prevClose ?? ltp;
+      const prevTick = cell.prevTickLtp ?? ltp;
+
+      if (ltp >= 100 && ((prevTick > 0 && prevTick < 100) || (low > 0 && low < 100) || (prevC > 0 && prevC < 100))) {
+        return { kind: "2to3", fromPrice: prevTick < 100 ? prevTick : (low < 100 ? low : prevC), toPrice: ltp };
+      }
+      if (ltp >= 10 && ltp < 100 && ((prevTick > 0 && prevTick < 10) || (low > 0 && low < 10) || (prevC > 0 && prevC < 10))) {
+        return { kind: "1to2", fromPrice: prevTick < 10 ? prevTick : (low < 10 ? low : prevC), toPrice: ltp };
+      }
+      return null;
+    }
+
+    function simulateLiveDigitCrossover() {
+      const idx = getActiveIdx();
+      const todayRow = idx.daywiseRows[idx.daywiseRows.length - 1];
+      if (!todayRow) return;
+
+      const ceK = idx.atmStrike + 100;
+      const peK = idx.atmStrike - 100;
+      if (todayRow.options[ceK]?.CE) {
+        const c = todayRow.options[ceK].CE;
+        c.prevTickLtp = 94.50; c.l = Math.min(c.l || 92, 92.10); c.ltp = 104.80; c.close = 104.80; c.h = Math.max(c.h || 105, 106.40);
+      }
+      if (todayRow.options[peK]?.PE) {
+        const p = todayRow.options[peK].PE;
+        p.prevTickLtp = 8.90; p.l = Math.min(p.l || 8.4, 8.40); p.ltp = 11.75; p.close = 11.75; p.h = Math.max(p.h || 12, 12.20);
+      }
+
+      const nowTime = new Date().toLocaleTimeString("en-IN", { hour12: false });
+      idx.liveCrossoverEvents = [
+        { kind: "1to2", strike: peK, type: "PE", fromPrice: 8.90, toPrice: 11.75, time: nowTime },
+        { kind: "2to3", strike: ceK, type: "CE", fromPrice: 94.50, toPrice: 104.80, time: nowTime }
+      ];
+      renderOptionsMatrix();
+      showToast(`⚡ Live Crossover Simulated: ${peK} PE (1→2D) & ${ceK} CE (2→3D)`);
+    }
+
+    function dismissCrossoverBanner() {
+      getActiveIdx().liveCrossoverEvents = [];
+      document.getElementById("crossoverAlertBanner").classList.add("hidden");
+    }
+
+    function getRowCrossoverInfo(row, strikes) {
+      if (!row.isToday && !state.highlightHistorical) return { rowClass: "", has1to2: false, has2to3: false, cellMap: {} };
+      let has1to2 = false, has2to3 = false;
+      const cellMap = {};
+      strikes.forEach(k => {
+        ["PE", "CE"].forEach(tp => {
+          const hit = evaluateCellCrossover(row.options[k]?.[tp]);
+          if (hit) {
+            cellMap[`${k}_${tp}`] = hit.kind;
+            if (hit.kind === "1to2") has1to2 = true;
+            if (hit.kind === "2to3") has2to3 = true;
+          }
+        });
+      });
+      const rowClass = has1to2 && has2to3 ? "row-cross-both" : has2to3 ? "row-cross-2to3" : has1to2 ? "row-cross-1to2" : "";
+      return { rowClass, has1to2, has2to3, cellMap };
+    }
+
+    function renderOptionsMatrix() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const table = document.getElementById("optionsMatrixTable");
+      if (!table) return;
+      const latestOpts = idx.daywiseRows[idx.daywiseRows.length - 1]?.options || {};
+
+      // Crossover banner
+      const banner = document.getElementById("crossoverAlertBanner");
+      const evs = idx.liveCrossoverEvents || [];
+      if (evs.length > 0) {
+        banner.className = "rounded-[10px] border px-3 py-2 mb-2.5 text-[11.5px] font-bold tabular-nums flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-amber-50 to-purple-50 border-purple-300 text-slate-900";
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="uppercase text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-900 text-white">LIVE CROSSOVER</span>
+            ${evs.map(ev => `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${ev.kind === "2to3" ? "bg-purple-100 text-purple-800 border-purple-300" : "bg-amber-100 text-amber-900 border-amber-400"}">
+                ${ev.kind === "2to3" ? "🚀 2→3D:" : "⚡ 1→2D:"} <strong>${ev.strike} ${ev.type}</strong> (₹${fmtOpt(ev.fromPrice)} → ₹${fmtOpt(ev.toPrice)})
+              </span>
+            `).join("")}
+          </div>
+          <button type="button" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-white border border-slate-300" onclick="dismissCrossoverBanner()">✕ Clear</button>
+        `;
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const basisShort = state.priceBasis === "LTP" ? "LTP" : "CLS";
+      const totalSpanPts = state.strikeDepth * state.strikeStep;
+      const expObj = idx.activeExpiryObj || idx.expiries[0];
+      const expTag = `${expObj.date} ${expObj.isWeekly ? "Weekly" : "Monthly"}`;
+      document.getElementById("strikeCoveragePill").textContent = `${expObj.isWeekly ? "WEEKLY" : "MONTHLY"} ${expObj.date} (${expObj.dte}d DTE) • ${idx.coreStrikes.length} Strikes (-${totalSpanPts} to +${totalSpanPts})`;
+      document.getElementById("matrixHeading").textContent = state.matrixViewMode === "paired"
+        ? `${cfg.name} — Excel Paired View (Exp: ${expTag} • ATM ${idx.atmStrike} & ±${state.strikeDepth} Strikes × ${state.strikeStep}pt • ${basisShort})`
+        : `${cfg.name} — All Strikes Ladder (Exp: ${expTag} • ATM ${idx.atmStrike} ±${state.strikeDepth} Strikes × ${state.strikeStep}pt • ${state.ladderFilter} • ${basisShort})`;
+
+      if (state.matrixViewMode === "paired") {
+        const blocks = [
+          { label: `ATM ${idx.atmStrike}`, subLabel: "Straddle", peStrike: idx.atmStrike, ceStrike: idx.atmStrike, peTag: "ATM", ceTag: "ATM", isAtm: true }
+        ];
+        for (let stepIdx = 1; stepIdx <= state.strikeDepth; stepIdx++) {
+          const off = stepIdx * state.strikeStep;
+          blocks.push({
+            label: `±${off}pt Pair`,
+            subLabel: `±${off} Sum`,
+            peStrike: idx.atmStrike - off,
+            ceStrike: idx.atmStrike + off,
+            peTag: `-${off}`,
+            ceTag: `+${off}`,
+            isAtm: false
+          });
+        }
+        idx.pinnedStrikes.forEach(k => {
+          if (!idx.coreStrikes.includes(k)) {
+            blocks.push({ label: `📌 Pin ${k}`, subLabel: `${k} Sum`, peStrike: k, ceStrike: k, peTag: "PIN", ceTag: "PIN", isAtm: false, isPin: true });
+          }
+        });
+
+        let hdr1 = `<tr class="hdr-row-1"><th class="sticky-col-1">Date</th><th class="sticky-col-2">Spot</th>`;
+        let hdr2 = `<tr class="hdr-row-2"><th class="sticky-col-1">DD/MM/YYYY</th><th class="sticky-col-2">${basisShort} / %</th>`;
+
+        blocks.forEach((blk, bIdx) => {
+          if (bIdx > 0) { hdr1 += `<th class="blk-gap"></th>`; hdr2 += `<th class="blk-gap"></th>`; }
+          const peSym = latestOpts[blk.peStrike]?.PE?.sym || "";
+          const ceSym = latestOpts[blk.ceStrike]?.CE?.sym || "";
+          hdr1 += `
+            <th class="sum-col-hdr">${blk.label}</th>
+            <th colspan="3" class="pe-hdr ${blk.isPin ? "pinned-strike-hdr" : ""}" onclick="handleMatrixHeaderClick(${blk.peStrike}, 'PE', '${peSym}')">
+              ${blk.peStrike} PE<span class="${blk.isAtm ? "atm-tag" : "step-tag"}">${blk.peTag}</span>
+            </th>
+            <th colspan="3" class="ce-hdr ${blk.isPin ? "pinned-strike-hdr" : ""}" onclick="handleMatrixHeaderClick(${blk.ceStrike}, 'CE', '${ceSym}')">
+              ${blk.ceStrike} CE<span class="${blk.isAtm ? "atm-tag" : "step-tag"}">${blk.ceTag}</span>
+            </th>
+          `;
+          hdr2 += `
+            <th class="sum-col-hdr text-[10px] text-slate-500">${blk.subLabel}</th>
+            <th class="pe-sub-l">H</th><th class="pe-sub-m">L</th><th class="pe-sub-r">${basisShort}</th>
+            <th class="ce-sub-l">H</th><th class="ce-sub-m">L</th><th class="ce-sub-r">${basisShort}</th>
+          `;
+        });
+        hdr1 += `</tr>`; hdr2 += `</tr>`;
+
+        let body = "";
+        idx.daywiseRows.forEach(row => {
+          const cross = getRowCrossoverInfo(row, idx.allStrikes);
+          body += `
+            <tr class="${cross.rowClass}">
+              <td class="sticky-col-1">
+                <div class="flex items-center gap-1">
+                  <span>${row.displayDate}</span>
+                  ${row.isToday ? `<span class="text-[8.5px] font-black px-1 py-0.5 rounded bg-green-600 text-white leading-none">LIVE</span>` : ""}
+                </div>
+              </td>
+              <td class="sticky-col-2">
+                <div class="font-extrabold text-slate-900 leading-tight">${fmtNum(row.spotLast)}</div>
+                <div class="text-[10px] font-bold ${row.spotChp >= 0 ? "text-green-700" : "text-red-700"} leading-tight">${fmtPct(row.spotChp)}</div>
+              </td>
+          `;
+          blocks.forEach((blk, bIdx) => {
+            if (bIdx > 0) body += `<td class="blk-gap"></td>`;
+            const pe = row.options[blk.peStrike]?.PE;
+            const ce = row.options[blk.ceStrike]?.CE;
+            const peVal = getDisplayOptPrice(pe);
+            const ceVal = getDisplayOptPrice(ce);
+            const sumVal = (peVal !== null && ceVal !== null) ? peVal + ceVal : (peVal ?? ceVal);
+            const peCls = cross.cellMap[`${blk.peStrike}_PE`] === "2to3" ? "cell-cross-2to3" : cross.cellMap[`${blk.peStrike}_PE`] === "1to2" ? "cell-cross-1to2" : "";
+            const ceCls = cross.cellMap[`${blk.ceStrike}_CE`] === "2to3" ? "cell-cross-2to3" : cross.cellMap[`${blk.ceStrike}_CE`] === "1to2" ? "cell-cross-1to2" : "";
+
+            body += `
+              <td class="sum-col-cell">${fmtOpt(sumVal)}</td>
+              <td class="pe-cell-l">${fmtOpt(pe?.h)}</td>
+              <td class="pe-cell-m">${fmtOpt(pe?.l)}</td>
+              <td class="pe-cell-r ${peCls}">${fmtOpt(peVal)}</td>
+              <td class="ce-cell-l">${fmtOpt(ce?.h)}</td>
+              <td class="ce-cell-m">${fmtOpt(ce?.l)}</td>
+              <td class="ce-cell-r ${ceCls}">${fmtOpt(ceVal)}</td>
+            `;
+          });
+          body += `</tr>`;
+        });
+        table.innerHTML = `<thead>${hdr1}${hdr2}</thead><tbody>${body}</tbody>`;
+      } else {
+        // Strike Ladder View
+        const cols = [];
+        idx.allStrikes.forEach(k => {
+          const diff = k - idx.atmStrike;
+          const tag = diff === 0 ? "ATM" : (diff > 0 ? `+${diff}` : `${diff}`);
+          let showPe = true, showCe = true;
+          if (state.ladderFilter === "CE") showPe = false;
+          else if (state.ladderFilter === "PE") showCe = false;
+          else if (state.ladderFilter === "OTM") { showPe = diff <= 0; showCe = diff >= 0; }
+          if (showPe || showCe) cols.push({ k, tag, isAtm: diff === 0, showPe, showCe });
+        });
+
+        let hdr1 = `<tr class="hdr-row-1"><th class="sticky-col-1">Date</th><th class="sticky-col-2">Spot</th>`;
+        let hdr2 = `<tr class="hdr-row-2"><th class="sticky-col-1">DD/MM/YYYY</th><th class="sticky-col-2">${basisShort} / %</th>`;
+
+        cols.forEach((col, cIdx) => {
+          if (cIdx > 0) { hdr1 += `<th class="blk-gap"></th>`; hdr2 += `<th class="blk-gap"></th>`; }
+          const peSym = latestOpts[col.k]?.PE?.sym || "";
+          const ceSym = latestOpts[col.k]?.CE?.sym || "";
+          if (col.showPe) {
+            hdr1 += `<th colspan="3" class="pe-hdr" onclick="handleMatrixHeaderClick(${col.k}, 'PE', '${peSym}')">${col.k} PE<span class="${col.isAtm ? "atm-tag" : "step-tag"}">${col.tag}</span></th>`;
+            hdr2 += `<th class="pe-sub-l">H</th><th class="pe-sub-m">L</th><th class="pe-sub-r">${basisShort}</th>`;
+          }
+          if (col.showCe) {
+            hdr1 += `<th colspan="3" class="ce-hdr" onclick="handleMatrixHeaderClick(${col.k}, 'CE', '${ceSym}')">${col.k} CE<span class="${col.isAtm ? "atm-tag" : "step-tag"}">${col.tag}</span></th>`;
+            hdr2 += `<th class="ce-sub-l">H</th><th class="ce-sub-m">L</th><th class="ce-sub-r">${basisShort}</th>`;
+          }
+        });
+        hdr1 += `</tr>`; hdr2 += `</tr>`;
+
+        let body = "";
+        idx.daywiseRows.forEach(row => {
+          const cross = getRowCrossoverInfo(row, idx.allStrikes);
+          body += `
+            <tr class="${cross.rowClass}">
+              <td class="sticky-col-1"><span>${row.displayDate}</span> ${row.isToday ? `<span class="text-[8.5px] font-black px-1 py-0.5 rounded bg-green-600 text-white">LIVE</span>` : ""}</td>
+              <td class="sticky-col-2">
+                <div class="font-extrabold text-slate-900 leading-tight">${fmtNum(row.spotLast)}</div>
+                <div class="text-[10px] font-bold ${row.spotChp >= 0 ? "text-green-700" : "text-red-700"} leading-tight">${fmtPct(row.spotChp)}</div>
+              </td>
+          `;
+          cols.forEach((col, cIdx) => {
+            if (cIdx > 0) body += `<td class="blk-gap"></td>`;
+            const pe = row.options[col.k]?.PE;
+            const ce = row.options[col.k]?.CE;
+            if (col.showPe) {
+              const cls = cross.cellMap[`${col.k}_PE`] === "2to3" ? "cell-cross-2to3" : cross.cellMap[`${col.k}_PE`] === "1to2" ? "cell-cross-1to2" : "";
+              body += `<td class="pe-cell-l">${fmtOpt(pe?.h)}</td><td class="pe-cell-m">${fmtOpt(pe?.l)}</td><td class="pe-cell-r ${cls}">${fmtOpt(getDisplayOptPrice(pe))}</td>`;
+            }
+            if (col.showCe) {
+              const cls = cross.cellMap[`${col.k}_CE`] === "2to3" ? "cell-cross-2to3" : cross.cellMap[`${col.k}_CE`] === "1to2" ? "cell-cross-1to2" : "";
+              body += `<td class="ce-cell-l">${fmtOpt(ce?.h)}</td><td class="ce-cell-m">${fmtOpt(ce?.l)}</td><td class="ce-cell-r ${cls}">${fmtOpt(getDisplayOptPrice(ce))}</td>`;
+            }
+          });
+          body += `</tr>`;
+        });
+        table.innerHTML = `<thead>${hdr1}${hdr2}</thead><tbody>${body}</tbody>`;
+      }
+    }
+
+    function handleMatrixHeaderClick(strike, type, sym) {
+      if (sym) copyTextToClipboard(sym);
+      state.activeInspectorLeg = `${strike}_${type}`;
+      state.calcSelectedLeg = `${strike}_${type}`;
+      syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      renderCustomStrikePanel();
+      renderStrategyCopilot();
+      showToast(`📋 Copied ${sym || (strike + " " + type)} & synced to Inspector & Risk Calc`);
+    }
+
+    /* =========================================================================
+       8. INDEX OPTION BUYER DECISION COPILOT (CONFLUENCE, GREEKS, RISK CALC)
+       ========================================================================= */
+    function evaluateIndexConfluence(side) {
+      const idx = getActiveIdx();
+      const isBull = side === "CE";
+      const recStrike = isBull ? idx.atmStrike + 100 : idx.atmStrike - 100;
+      const bestLeg = idx.legsByKey.get(`${recStrike}_${side}`) || idx.legsByKey.get(`${idx.atmStrike}_${side}`);
+
+      const vwapOk = isBull ? idx.spot >= idx.vwap : idx.spot <= idx.vwap;
+      const orbOk = isBull ? idx.spot > idx.orb15High : idx.spot < idx.orb15Low;
+      const p1 = vwapOk && orbOk ? "pass" : (vwapOk || orbOk ? "warn" : "fail");
+
+      const vixOk = state.indiaVix.lp >= 12 && state.indiaVix.lp <= 20;
+      const p2 = vixOk ? "pass" : "warn";
+
+      const pcrOk = isBull ? idx.pcr >= 0.95 : idx.pcr <= 0.95;
+      const wallDist = isBull ? (idx.maxCallWallStrike - idx.spot) : (idx.spot - idx.maxPutWallStrike);
+      const p3 = pcrOk && wallDist > 80 ? "pass" : (pcrOk || wallDist > 80 ? "warn" : "fail");
+
+      const absD = bestLeg ? Math.abs(bestLeg.delta) : 0.42;
+      const p4 = absD >= 0.35 && absD <= 0.58 ? "pass" : "warn";
+
+      const spreadOk = bestLeg ? bestLeg.spreadPct <= 2.0 : true;
+      const p5 = spreadOk && idx.dteDays > 1 ? "pass" : (spreadOk ? "warn" : "fail");
+
+      const pillars = [
+        { title: "1. Spot vs VWAP & 15m ORB", status: p1, metric: `${idx.spot >= idx.vwap ? ">VWAP" : "<VWAP"} (${fmtNum(idx.vwap)})`, detail: `15m ORB: ${fmtNum(idx.orb15Low)} – ${fmtNum(idx.orb15High)}` },
+        { title: "2. India VIX & IV Regime", status: p2, metric: `VIX ${fmtNum(state.indiaVix.lp)} (${fmtPct(state.indiaVix.chp)})`, detail: `ATM IV ${bestLeg?.iv || 15}% • Healthy option buying regime` },
+        { title: "3. PCR & OI Wall Headroom", status: p3, metric: `PCR ${idx.pcr.toFixed(2)} • Wall ${isBull ? idx.maxCallWallStrike : idx.maxPutWallStrike}`, detail: `Room to ${isBull ? "Call Res" : "Put Sup"}: ${Math.round(Math.abs(wallDist))} pts` },
+        { title: "4. ATM ±100 Greeks Sweet Spot", status: p4, metric: bestLeg ? `Δ ${bestLeg.delta.toFixed(2)} • θ ₹${bestLeg.theta}/d` : "—", detail: `Straddle ₹${fmtOpt(idx.atmStraddle)} • Target |Δ| 0.35–0.58` },
+        { title: "5. Spread & DTE Gamma Guard", status: p5, metric: `Spread ${bestLeg?.spreadPct || 0.8}% • DTE ${idx.dteDays}d`, detail: idx.dteDays <= 1 ? "⚠️ Expiry-Day Gamma Spike Risk!" : "Clean liquidity & manageable theta" }
+      ];
+
+      const score = pillars.reduce((a, p) => a + (p.status === "pass" ? 1 : p.status === "warn" ? 0.5 : 0), 0);
+      return { side, score, bestLeg, pillars };
+    }
+
+    function renderStrategyCopilot() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+
+      document.getElementById("copilotBodyWrap").classList.toggle("hidden", state.copilotCollapsed);
+      document.getElementById("copilotCollapseBtn").textContent = state.copilotCollapsed ? "▼ Expand" : "▲ Collapse";
+      document.querySelectorAll("#copilotTabPills .seg-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-ctab") === state.copilotTab));
+      document.getElementById("copilotPaneConfluence").classList.toggle("hidden", state.copilotTab !== "confluence");
+      document.getElementById("copilotPaneGreeks").classList.toggle("hidden", state.copilotTab !== "greeks");
+      document.getElementById("copilotPaneCalculator").classList.toggle("hidden", state.copilotTab !== "calculator");
+
+      const ceEval = evaluateIndexConfluence("CE");
+      const peEval = evaluateIndexConfluence("PE");
+      const chosen = state.copilotSide === "CE" ? ceEval : state.copilotSide === "PE" ? peEval : (ceEval.score >= peEval.score ? ceEval : peEval);
+
+      const vBadge = document.getElementById("copilotVerdictBadge");
+      if (chosen.score >= 4) {
+        vBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${chosen.side === "CE" ? "bg-green-600 text-white border-green-700" : "bg-red-600 text-white border-red-700"}`;
+        vBadge.textContent = `${chosen.side === "CE" ? "🟢 HIGH-CONVICTION CE BUY" : "🔴 HIGH-CONVICTION PE BUY"} (${chosen.score}/5)`;
+      } else if (chosen.score >= 3) {
+        vBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300";
+        vBadge.textContent = `⚡ MODERATE ${chosen.side} BIAS (${chosen.score}/5)`;
+      } else {
+        vBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300";
+        vBadge.textContent = `⏳ CHOP ZONE (${chosen.score}/5 — Wait)`;
+      }
+
+      const dtePill = document.getElementById("copilotDtePill");
+      dtePill.className = `text-[10.5px] font-bold px-2 py-0.5 rounded-full border ${idx.dteDays <= 1 ? "bg-red-100 text-red-900 border-red-400" : "bg-slate-100 text-slate-700 border-slate-300"}`;
+      dtePill.textContent = `${cfg.expiryCycle} • DTE: ${idx.dteDays}d${idx.dteDays <= 1 ? " (⚠️ Gamma Alert)" : ""}`;
+
+      if (state.copilotCollapsed) return;
+
+      document.querySelectorAll("#copilotSidePills .seg-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-cside") === state.copilotSide));
+
+      document.getElementById("copilotStructureChips").innerHTML = `
+        <span class="chip">PCR: <strong class="${idx.pcr >= 1 ? "text-green-700" : "text-red-700"}">${idx.pcr.toFixed(2)}</strong></span>
+        <span class="chip">Max CE Wall: <strong class="text-red-700">${idx.maxCallWallStrike} CE</strong> (${fmtCompactOi(idx.maxCallWallOi)})</span>
+        <span class="chip">Max PE Wall: <strong class="text-green-700">${idx.maxPutWallStrike} PE</strong> (${fmtCompactOi(idx.maxPutWallOi)})</span>
+        <span class="chip">Lot Size: <strong>${cfg.lotSize}</strong></span>
+      `;
+
+      document.getElementById("copilotPillarsGrid").innerHTML = chosen.pillars.map(p => `
+        <div class="pillar-box ${p.status}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold text-slate-800">${p.title}</span>
+            <span class="text-[9.5px] font-black px-1.5 py-0.5 rounded ${p.status === "pass" ? "bg-green-600" : p.status === "warn" ? "bg-amber-500" : "bg-red-600"} text-white">${p.status.toUpperCase()}</span>
+          </div>
+          <div class="text-[13px] font-black text-slate-900">${p.metric}</div>
+          <div class="text-[10.5px] font-semibold text-slate-600">${p.detail}</div>
+        </div>
+      `).join("");
+
+      const rec = chosen.bestLeg;
+      document.getElementById("copilotActionFooter").innerHTML = rec ? `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-extrabold text-slate-900">🎯 Recommended ±100pt Strike:</span>
+          <span class="px-2 py-0.5 rounded font-black ${chosen.side === "CE" ? "bg-green-100 text-green-900 border border-green-300" : "bg-red-100 text-red-900 border border-red-300"}">
+            ${rec.strike} ${rec.type} @ ₹${fmtOpt(rec.ltp)}
+          </span>
+          <span class="text-slate-600 font-semibold">1 Lot (${cfg.lotSize}) = <strong>₹${fmtInt(rec.ltp * cfg.lotSize)}</strong></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="ctrl-btn btn-indigo min-h-[28px] py-0.5 text-[11px]" onclick="handleMatrixHeaderClick(${rec.strike}, '${rec.type}', '${rec.sym}')">🔍 Inspect History</button>
+          <button type="button" class="ctrl-btn btn-dark min-h-[28px] py-0.5 text-[11px]" onclick="loadStrikeIntoCalculator(${rec.strike}, '${rec.type}', true)">🧮 Size Lot &amp; SL</button>
+        </div>
+      ` : "";
+
+      renderGreeksTable();
+      populateCalcDropdown();
+      renderRiskCalculatorOutputs();
+    }
+
+    function renderGreeksTable() {
+      document.querySelectorAll("#greeksSideFilterPills .seg-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-gside") === state.greeksSideFilter));
+      const idx = getActiveIdx();
+      const tbl = document.getElementById("greeksChainTable");
+      if (!tbl) return;
+
+      const rows = [];
+      idx.allStrikes.forEach(k => {
+        if (state.greeksSideFilter !== "PE" && idx.legsByKey.has(`${k}_CE`)) rows.push(idx.legsByKey.get(`${k}_CE`));
+        if (state.greeksSideFilter !== "CE" && idx.legsByKey.has(`${k}_PE`)) rows.push(idx.legsByKey.get(`${k}_PE`));
+      });
+
+      tbl.innerHTML = `
+        <thead>
+          <tr>
+            <th>Contract</th><th>LTP (Chg %)</th><th>Bid × Ask</th><th>Spread Guard</th>
+            <th>IV %</th><th>Delta (Δ)</th><th>Theta/Day</th><th>Gamma / Vega</th>
+            <th>Open Interest</th><th>Chg in OI</th><th>OI Regime</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(leg => {
+            const spCls = leg.spreadPct <= 1.5 ? "spread-good" : leg.spreadPct <= 3.0 ? "spread-fair" : "spread-bad";
+            return `
+              <tr>
+                <td class="font-extrabold text-slate-900">
+                  ${leg.strike} <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${leg.type === "CE" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">${leg.type}</span>
+                  ${leg.strike === idx.atmStrike ? `<span class="atm-tag">ATM</span>` : ""}
+                </td>
+                <td class="font-extrabold">₹${fmtOpt(leg.ltp)} <span class="text-[10.5px] ${leg.chg >= 0 ? "text-green-700" : "text-red-700"}">(${fmtPct(leg.chgPct)})</span></td>
+                <td class="text-slate-600">₹${fmtOpt(leg.bid)} × ₹${fmtOpt(leg.ask)}</td>
+                <td><span class="px-1.5 py-0.5 rounded text-[10.5px] font-extrabold ${spCls}">${leg.spreadPct.toFixed(2)}%</span></td>
+                <td class="font-bold">${leg.iv.toFixed(1)}%</td>
+                <td class="font-extrabold text-indigo-700">${leg.delta.toFixed(2)}</td>
+                <td class="font-semibold text-slate-700">₹${leg.theta.toFixed(2)}</td>
+                <td class="text-slate-500 text-[11px]">${leg.gamma.toFixed(5)} / ${leg.vega.toFixed(2)}</td>
+                <td class="font-bold">${fmtInt(leg.oi)}</td>
+                <td class="font-bold ${leg.oich >= 0 ? "text-green-700" : "text-red-700"}">${leg.oich > 0 ? "+" : ""}${fmtInt(leg.oich)}</td>
+                <td><span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${leg.oiRegime.cls}">${leg.oiRegime.label}</span></td>
+                <td><button type="button" class="ctrl-btn btn-indigo min-h-[26px] py-0.5 px-2 text-[11px]" onclick="loadStrikeIntoCalculator(${leg.strike}, '${leg.type}', true)">🧮 Calc</button></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      `;
+    }
+
+    function populateCalcDropdown() {
+      const idx = getActiveIdx();
+      const sel = document.getElementById("calcStrikeSelect");
+      if (!sel) return;
+      const keys = Array.from(idx.legsByKey.keys());
+      if (!idx.legsByKey.has(state.calcSelectedLeg)) {
+        state.calcSelectedLeg = `${idx.atmStrike}_CE`;
+        syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      }
+      sel.innerHTML = keys.map(k => {
+        const leg = idx.legsByKey.get(k);
+        return `<option value="${k}" ${k === state.calcSelectedLeg ? "selected" : ""}>${leg.strike} ${leg.type} (₹${fmtOpt(leg.ltp)})</option>`;
+      }).join("");
+    }
+
+    function syncCalculatorInputsFromLeg(legKey) {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const leg = idx.legsByKey.get(legKey);
+      if (leg) document.getElementById("calcEntryInput").value = leg.ltp.toFixed(2);
+      document.getElementById("calcLotSizeInput").value = cfg.lotSize;
+    }
+
+    function loadStrikeIntoCalculator(strike, type, switchTab = true) {
+      state.calcSelectedLeg = `${strike}_${type}`;
+      syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      if (switchTab) { state.copilotTab = "calculator"; state.copilotCollapsed = false; }
+      renderStrategyCopilot();
+    }
+
+    function handleCalcContractChange() {
+      state.calcSelectedLeg = document.getElementById("calcStrikeSelect").value;
+      syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      renderRiskCalculatorOutputs();
+    }
+
+    function renderRiskCalculatorOutputs() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const leg = idx.legsByKey.get(state.calcSelectedLeg);
+      const strike = leg ? leg.strike : idx.atmStrike;
+      const optType = leg ? leg.type : "CE";
+      const entry = Math.max(0.5, Number(document.getElementById("calcEntryInput").value || leg?.ltp || 100));
+      const lotSize = Math.max(1, Number(document.getElementById("calcLotSizeInput").value || cfg.lotSize));
+      const lots = Math.max(1, Number(document.getElementById("calcLotsInput").value || 1));
+      const capital = Math.max(1000, Number(document.getElementById("calcCapitalInput").value || 200000));
+      const maxRiskPct = Math.max(0.1, Number(document.getElementById("calcMaxRiskPctInput").value || 2));
+      const slPct = Math.min(95, Math.max(2, Number(document.getElementById("calcSlPctInput").value || 20)));
+      const [holdDaysStr, rrStr] = String(document.getElementById("calcHoldDaysSelect").value || "0_2").split("_");
+      const holdDays = Number(holdDaysStr), rrMult = Number(rrStr);
+
+      const totalQty = lotSize * lots;
+      const deployedCap = entry * totalQty;
+      const slPts = entry * (slPct / 100);
+      const slPrice = Math.max(0.5, entry - slPts);
+      const rupeeRisk = (entry - slPrice) * totalQty;
+      const allowedRisk = capital * (maxRiskPct / 100);
+      const safeMaxLots = Math.max(0, Math.floor(allowedRisk / Math.max((entry - slPrice) * lotSize, 1)));
+
+      const thetaCost = Math.abs(leg?.theta || 12) * holdDays;
+      const targetPrice = entry + slPts * rrMult + thetaCost;
+      const netProfit = (slPts * rrMult) * totalQty;
+      const absDelta = Math.max(0.1, Math.abs(leg?.delta || 0.45));
+      const idxMoveNeeded = (slPts * rrMult + thetaCost) / absDelta;
+      const breakeven = optType === "CE" ? strike + entry : strike - entry;
+      const overRisk = rupeeRisk > allowedRisk * 1.02;
+
+      document.getElementById("calcOutputGrid").innerHTML = `
+        <div class="kpi-stat-card">
+          <span class="text-[10.5px] font-extrabold uppercase text-slate-500">Capital Deployed (${lots} Lot${lots > 1 ? "s" : ""})</span>
+          <span class="text-[16px] font-black text-slate-900">₹${fmtInt(deployedCap)}</span>
+          <span class="text-[11px] font-semibold text-slate-500">${fmtInt(totalQty)} qty • ${((deployedCap / capital) * 100).toFixed(1)}% of Capital</span>
+        </div>
+        <div class="kpi-stat-card ${overRisk ? "border-red-400 bg-red-50/50" : "border-green-300 bg-green-50/30"}">
+          <span class="text-[10.5px] font-extrabold uppercase text-slate-500">Stop-Loss &amp; Rupee Risk</span>
+          <span class="text-[16px] font-black ${overRisk ? "text-red-700" : "text-slate-900"}">SL ₹${fmtOpt(slPrice)} (-₹${fmtInt(rupeeRisk)})</span>
+          <span class="text-[11px] font-bold ${overRisk ? "text-red-700" : "text-green-700"}">${overRisk ? `⚠️ Exceeds ${maxRiskPct}% Cap (₹${fmtInt(allowedRisk)})` : `✓ Within ${maxRiskPct}% Cap (Max ${safeMaxLots} lots)`}</span>
+        </div>
+        <div class="kpi-stat-card border-indigo-200 bg-indigo-50/30">
+          <span class="text-[10.5px] font-extrabold uppercase text-slate-500">Theta-Adj 1:${rrMult} Target</span>
+          <span class="text-[16px] font-black text-indigo-900">₹${fmtOpt(targetPrice)} (+₹${fmtInt(netProfit)})</span>
+          <span class="text-[11px] font-semibold text-slate-600">Includes ₹${thetaCost.toFixed(1)} Theta (${holdDays}d hold)</span>
+        </div>
+        <div class="kpi-stat-card">
+          <span class="text-[10.5px] font-extrabold uppercase text-slate-500">Index Move Needed (Δ ${absDelta.toFixed(2)})</span>
+          <span class="text-[16px] font-black text-slate-900">${optType === "CE" ? "+" : "-"}${Math.round(idxMoveNeeded)} pts</span>
+          <span class="text-[11px] font-semibold text-slate-500">Target Spot: ${fmtNum(optType === "CE" ? idx.spot + idxMoveNeeded : idx.spot - idxMoveNeeded)}</span>
+        </div>
+        <div class="kpi-stat-card">
+          <span class="text-[10.5px] font-extrabold uppercase text-slate-500">Expiry Breakeven</span>
+          <span class="text-[16px] font-black text-slate-900">${fmtNum(breakeven)}</span>
+          <span class="text-[11px] font-semibold text-slate-500">${fmtSigned(breakeven - idx.spot, 1)} pts from Spot</span>
+        </div>
+      `;
+
+      document.getElementById("calcAdviceBar").innerHTML = `
+        <span>📌 <strong>${cfg.name} ${strike} ${optType}:</strong> 1 Lot = <strong>${lotSize} qty</strong> (₹${lotSize} per ₹1 option move).
+        ${overRisk ? `<strong class="text-red-700">Reduce to ${Math.max(1, safeMaxLots)} lot(s) or tighten SL to stay inside ₹${fmtInt(allowedRisk)} risk cap.</strong>` : `<strong class="text-green-700">Position size fits safely inside your ${maxRiskPct}% risk limit.</strong>`}</span>
+      `;
+    }
+
+    /* =========================================================================
+       9. CUSTOM STRIKE HISTORICAL INSPECTOR & 30-DAY INDEX RANGE SCANNER
+       ========================================================================= */
+    function renderCustomStrikePanel() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const expObj = idx.expiries.find(e => e.expiry === idx.selectedExpiry) || idx.expiries[0];
+
+      const quickLegs = [
+        `${idx.atmStrike - 100}_PE`,
+        `${idx.atmStrike}_PE`,
+        `${idx.atmStrike}_CE`,
+        `${idx.atmStrike + 100}_CE`
+      ];
+      if (!state.activeInspectorLeg || !idx.legsByKey.has(state.activeInspectorLeg)) {
+        state.activeInspectorLeg = `${idx.atmStrike}_CE`;
+      }
+
+      document.getElementById("customStrikeContractTabs").innerHTML = quickLegs.map(legKey => {
+        const [sk, tp] = legKey.split("_");
+        return `<button type="button" class="seg-btn ${state.activeInspectorLeg === legKey ? "active" : ""}" onclick="state.activeInspectorLeg='${legKey}'; renderCustomStrikePanel();">${sk} ${tp}</button>`;
+      }).join("");
+
+      const [skStr, tp] = state.activeInspectorLeg.split("_");
+      const sk = Number(skStr);
+      document.getElementById("customStrikeHeading").innerHTML = `🎯 ${cfg.name} — <strong>${sk} ${tp}</strong> Historical Value (${idx.daywiseRows.length} Sessions)`;
+      const sym = idx.legsByKey.get(state.activeInspectorLeg)?.sym || "";
+      document.getElementById("customStrikeSourcePill").textContent = `${sym} • Last Price (LTP)`;
+
+      const rowsDesc = [...idx.daywiseRows].reverse();
+      document.getElementById("customStrikeTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th><th>Expiry</th><th>Type</th><th>Strike</th><th>Index Spot</th>
+            <th>Open</th><th>High</th><th>Low</th><th class="bg-indigo-100 text-indigo-900">Last Price (LTP)</th>
+            <th>Close Price</th><th>LTP Chg %</th><th>Volume</th><th>Open Interest</th><th>Chg in OI</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsDesc.map(r => {
+            const c = r.options[sk]?.[tp];
+            if (!c) return "";
+            const chgPct = c.prevClose > 0 ? ((c.ltp - c.prevClose) / c.prevClose) * 100 : 0;
+            return `
+              <tr>
+                <td class="font-extrabold text-slate-900">${r.displayDate}</td>
+                <td class="text-slate-600 font-semibold">${expObj.date}</td>
+                <td><span class="px-1.5 py-0.5 rounded text-[10.5px] font-extrabold ${tp === "CE" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">${tp}</span></td>
+                <td class="font-extrabold">${sk}</td>
+                <td class="font-bold text-slate-700">${fmtNum(r.spotLast)}</td>
+                <td>${fmtOpt(c.o)}</td>
+                <td class="font-semibold">${fmtOpt(c.h)}</td>
+                <td class="font-semibold text-slate-600">${fmtOpt(c.l)}</td>
+                <td class="bg-indigo-50/80 font-black text-indigo-900">${fmtOpt(c.ltp)}</td>
+                <td class="text-slate-500">${fmtOpt(c.close)}</td>
+                <td class="${chgPct >= 0 ? "text-green-700 font-bold" : "text-red-700 font-bold"}">${fmtPct(chgPct)}</td>
+                <td class="text-slate-700">${fmtInt(c.vol)}</td>
+                <td class="font-bold">${fmtInt(c.oi)}</td>
+                <td class="${c.chgOi >= 0 ? "text-green-700 font-bold" : "text-red-700 font-bold"}">${c.chgOi > 0 ? "+" : ""}${fmtInt(c.chgOi)}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      `;
+    }
+
+    function renderRangeScanner() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const rows = idx.rangeRows || [];
+      const bulls = rows.filter(r => r.isBullBreakout);
+      const bears = rows.filter(r => r.isBearBreakdown);
+      const surges = rows.filter(r => r.isVolSurge);
+      const signals = rows.filter(r => r.isBullBreakout || r.isBearBreakdown);
+
+      document.getElementById("rangeSourceBadge").textContent = `${cfg.name} • 30D Avg Range: ${idx.avgRange30} pts`;
+      document.getElementById("rangeKpiPills").innerHTML = `
+        <span class="chip"><strong>${rows.length}</strong> Sessions</span>
+        <span class="chip bg-blue-50 border-blue-300 text-blue-800">⚡ <strong>${surges.length}</strong> Vol Surges (≥1.35×)</span>
+        <span class="chip bg-green-50 border-green-300 text-green-800">🟢 <strong>${bulls.length}</strong> Bull Breakouts</span>
+        <span class="chip bg-red-50 border-red-300 text-red-800">🔴 <strong>${bears.length}</strong> Bear Breakdowns</span>
+      `;
+
+      document.getElementById("rangeTabSignals").textContent = `All Signals (${signals.length})`;
+      document.getElementById("rangeTabSurge").textContent = `⚡ Vol Surges (${surges.length})`;
+      document.getElementById("rangeTabBull").textContent = `🟢 Bullish (${bulls.length})`;
+      document.getElementById("rangeTabBear").textContent = `🔴 Bearish (${bears.length})`;
+      document.getElementById("rangeTabAll").textContent = `All ${rows.length} Days`;
+
+      let displayRows = rows;
+      if (state.rangeFilter === "SIGNALS") displayRows = signals;
+      else if (state.rangeFilter === "SURGE") displayRows = surges;
+      else if (state.rangeFilter === "BULL") displayRows = bulls;
+      else if (state.rangeFilter === "BEAR") displayRows = bears;
+
+      document.getElementById("rangeScannerTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th><th>Signal</th><th>Close</th><th>Open</th><th>Opening Gap</th>
+            <th>High</th><th>Low</th><th>Daily Range (Pts)</th><th>Range Ratio</th><th>India VIX</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${displayRows.map(r => {
+            const trCls = r.isBullBreakout ? "bull-row" : r.isBearBreakdown ? "bear-row" : r.isVolSurge ? "surge-row" : "";
+            const sigHtml = r.isBullBreakout
+              ? `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 border border-green-400 text-[10.5px] font-extrabold">🟢 BULL BREAKOUT</span>`
+              : r.isBearBreakdown
+                ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-400 text-[10.5px] font-extrabold">🔴 BEAR BREAKDOWN</span>`
+                : r.isVolSurge
+                  ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 text-[10.5px] font-extrabold">⚡ VOL EXPANSION</span>`
+                  : `<span class="text-slate-400">—</span>`;
+            return `
+              <tr class="${trCls}">
+                <td class="font-extrabold text-slate-900">${r.displayDate}</td>
+                <td>${sigHtml}</td>
+                <td class="font-extrabold text-slate-900">${fmtNum(r.closePrice)}</td>
+                <td>${fmtNum(r.openPrice)}</td>
+                <td class="font-bold ${r.gapPts >= 0 ? "text-green-700" : "text-red-700"}">${fmtSigned(r.gapPts, 1)} (${fmtPct(r.gapPct)})</td>
+                <td class="text-slate-700">${fmtNum(r.highPrice)}</td>
+                <td class="text-slate-700">${fmtNum(r.lowPrice)}</td>
+                <td class="font-extrabold">${fmtNum(r.rangePts, 1)} pts</td>
+                <td><span class="px-1.5 py-0.5 rounded font-extrabold text-[11px] ${r.isVolSurge ? "bg-blue-600 text-white" : "text-slate-600"}">${r.rangeRatio.toFixed(2)}x</span></td>
+                <td class="font-bold text-slate-700">${fmtNum(r.vix)}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      `;
+    }
+
+    /* =========================================================================
+       10. CSV EXPORTS, UI HANDLERS & FYERS V3 OAUTH / LIVE ENGINE
+       ========================================================================= */
+    function exportMatrixCsv() {
+      const table = document.getElementById("optionsMatrixTable");
+      const csv = [];
+      table.querySelectorAll("tr").forEach(tr => {
+        const vals = [];
+        tr.querySelectorAll("th, td").forEach(cell => {
+          if (cell.classList.contains("blk-gap")) return;
+          const span = Number(cell.getAttribute("colspan") || 1);
+          const txt = `"${cell.textContent.trim().replace(/\s+/g, " ").replace(/"/g, '""')}"`;
+          for (let i = 0; i < span; i++) vals.push(txt);
+        });
+        csv.push(vals.join(","));
+      });
+      const blob = new Blob([csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.activeIndex}_ATM_${getActiveIdx().atmStrike}_Matrix.csv`;
+      a.click();
+      showToast(`📥 Exported ${INDEX_CONFIGS[state.activeIndex].name} Matrix CSV`);
+    }
+
+    function exportCustomStrikeCsv() {
+      const table = document.getElementById("customStrikeTable");
+      const csv = [];
+      table.querySelectorAll("tr").forEach(tr => {
+        const vals = Array.from(tr.querySelectorAll("th, td")).map(c => `"${c.textContent.trim().replace(/"/g, '""')}"`);
+        csv.push(vals.join(","));
+      });
+      const blob = new Blob([csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.activeIndex}_${state.activeInspectorLeg}_History.csv`;
+      a.click();
+      showToast(`📥 Exported ${state.activeInspectorLeg} Strike CSV`);
+    }
+
+    function setPriceBasis(b) {
+      state.priceBasis = b;
+      document.querySelectorAll("#priceBasisPills .seg-btn").forEach(el => el.classList.toggle("active", el.getAttribute("data-basis") === b));
+      document.getElementById("matrixPriceBasisNote").textContent = b === "LTP" ? "Last Traded Price (LTP)" : "Official EOD Close Price";
+      renderOptionsMatrix();
+    }
+
+    function setMatrixViewMode(mode) {
+      state.matrixViewMode = mode;
+      document.querySelectorAll("#viewModePills .seg-btn").forEach(el => el.classList.toggle("active", el.getAttribute("data-view") === mode));
+      document.getElementById("ladderFilterPills").classList.toggle("hidden", mode !== "ladder");
+      renderOptionsMatrix();
+    }
+
+    function setLadderFilter(f) {
+      state.ladderFilter = f;
+      document.querySelectorAll("#ladderFilterPills .seg-btn").forEach(el => el.classList.toggle("active", el.getAttribute("data-lf") === f));
+      renderOptionsMatrix();
+    }
+
+    function toggleHighlightHistorical(checked) {
+      state.highlightHistorical = !!checked;
+      renderOptionsMatrix();
+    }
+
+    function setCopilotTab(tab) { state.copilotTab = tab; state.copilotCollapsed = false; renderStrategyCopilot(); }
+    function toggleCopilotCollapse() { state.copilotCollapsed = !state.copilotCollapsed; renderStrategyCopilot(); }
+    function setCopilotSide(s) { state.copilotSide = s; renderStrategyCopilot(); }
+    function setGreeksSideFilter(f) { state.greeksSideFilter = f; renderStrategyCopilot(); }
+    function setRangeFilter(f) {
+      state.rangeFilter = f;
+      document.querySelectorAll("#rangeFilterPills .seg-btn").forEach(el => el.classList.toggle("active", el.getAttribute("data-rf") === f));
+      renderRangeScanner();
+    }
+
+    function populateExpiryDropdown() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      const sel = document.getElementById("expirySelect");
+      if (sel) {
+        sel.innerHTML = idx.expiries.map(e =>
+          `<option value="${e.expiry}" ${String(e.expiry) === String(idx.selectedExpiry) ? "selected" : ""}>Exp: ${e.date} (${e.isWeekly ? "Weekly" : "Monthly"} • ${e.dte}d)</option>`
+        ).join("");
+      }
+
+      const barLabel = document.getElementById("expiryBarLabel");
+      if (barLabel) {
+        barLabel.textContent = `📅 ${cfg.name} Expiry (${cfg.expiryCycle}):`;
+      }
+
+      const pillsEl = document.getElementById("expiryQuickPills");
+      if (pillsEl) {
+        pillsEl.innerHTML = idx.expiries.map(e => {
+          const isAct = String(e.expiry) === String(idx.selectedExpiry);
+          const shortDate = e.date.replace(/-\d{4}$/, "");
+          const badge = e.isWeekly
+            ? `<span class="ml-1 px-1 py-0.2 rounded text-[9px] font-black ${isAct ? "bg-emerald-400 text-slate-950" : "bg-emerald-100 text-emerald-800"}">W</span>`
+            : `<span class="ml-1 px-1 py-0.2 rounded text-[9px] font-black ${isAct ? "bg-amber-300 text-slate-950" : "bg-slate-200 text-slate-700"}">M</span>`;
+          return `
+            <button
+              type="button"
+              class="seg-btn ${isAct ? "active" : ""}"
+              data-exp="${e.expiry}"
+              onclick="selectIndexExpiry('${state.activeIndex}', '${e.expiry}')"
+              title="${e.date} (${e.isWeekly ? "Weekly" : "Monthly"} Expiry • ${e.dte} DTE)"
+            >
+              ${shortDate}${badge} <span class="opacity-75 text-[10px]">${e.dte}d</span>
+            </button>
+          `;
+        }).join("");
+      }
+    }
+
+    function selectIndexExpiry(idxId, expiryVal, event) {
+      if (event) event.stopPropagation();
+      const idx = state.indices[idxId];
+      if (!idx) return;
+      idx.selectedExpiry = String(expiryVal);
+      saveSelectedExpiry(idxId, expiryVal);
+      buildIndexSnapshot(idxId);
+      if (idxId === state.activeIndex) {
+        populateExpiryDropdown();
+        syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      }
+      renderAll();
+      const expObj = state.indices[idxId].activeExpiryObj;
+      showToast(`📅 ${INDEX_CONFIGS[idxId].name} Expiry switched to ${expObj.date} (${expObj.isWeekly ? "Weekly" : "Monthly"} • ${expObj.dte}d DTE)`);
+      if (state.isLiveMode && idxId === state.activeIndex) {
+        fetchLiveIndexChainAndHistory(idxId);
+      }
+    }
+
+    function handleExpiryChange() {
+      const val = document.getElementById("expirySelect").value;
+      selectIndexExpiry(state.activeIndex, val);
+    }
+
+    function applyCustomExpiryDate() {
+      const inp = document.getElementById("customExpiryDateInput");
+      if (!inp || !inp.value) {
+        showToast("⚠️ Pick a custom expiry date first");
+        return;
+      }
+      const parts = inp.value.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2], 15, 30, 0);
+      if (Number.isNaN(dt.getTime())) {
+        showToast("⚠️ Invalid expiry date");
+        return;
+      }
+
+      const idx = getActiveIdx();
+      const baseRef = state.isLiveMode ? new Date() : new Date(2026, 11, 10, 15, 30, 0);
+      const dte = Math.max(1, Math.round((dt.getTime() - baseRef.getTime()) / 86400000));
+      const isMonthly = isMonthlyExpiryDate(dt);
+      const expiryEpoch = String(Math.floor(dt.getTime() / 1000));
+      const formatted = formatExpiryLabel(dt);
+
+      const existingExp = idx.expiries.find(e => e.date === formatted);
+      if (existingExp) {
+        selectIndexExpiry(state.activeIndex, existingExp.expiry);
+        return;
+      }
+
+      idx.expiries.push({
+        expiry: expiryEpoch,
+        date: formatted,
+        fyersCode: buildFyersExpiryCode(dt, isMonthly),
+        dte,
+        isWeekly: !isMonthly
+      });
+      idx.expiries.sort((a, b) => Number(a.expiry) - Number(b.expiry));
+      selectIndexExpiry(state.activeIndex, expiryEpoch);
+    }
+
+    function handleLookbackChange() {
+      state.lookbackDays = Number(document.getElementById("lookbackSelect").value) || 10;
+      INDEX_ORDER.forEach(id => buildIndexSnapshot(id));
+      renderAll();
+    }
+
+    function renderActiveSummaryRibbon() {
+      const idx = getActiveIdx();
+      const cfg = INDEX_CONFIGS[state.activeIndex];
+      document.getElementById("activeSummaryRibbon").innerHTML = `
+        <span class="chip"><strong>${cfg.name}</strong>: <strong>${fmtNum(idx.spot)}</strong> <span class="${idx.chp >= 0 ? "text-green-700" : "text-red-700"}">(${fmtPct(idx.chp)})</span></span>
+        <span class="chip">ATM: <strong class="text-blue-700">${idx.atmStrike}</strong></span>
+        <span class="chip">Straddle: <strong class="text-blue-700">₹${fmtOpt(idx.atmStraddle)}</strong></span>
+      `;
+      document.getElementById("pinnedStrikesBar").innerHTML = idx.pinnedStrikes.map(k =>
+        `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 border border-indigo-300 text-[11px] font-extrabold">📌 ${k} <button type="button" onclick="removePinnedStrike(${k})">✕</button></span>`
+      ).join("");
+    }
+
+    // Fyers V3 OAuth & Live Quote/Chain helpers
+    function getNextFyersResetTimestamp(fromMs = Date.now()) {
+      const d = new Date(fromMs);
+      const resetUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 1, 0, 0, 0);
+      return fromMs < resetUtc ? resetUtc : resetUtc + 86400000;
+    }
+
+    async function sha256Hex(message) {
+      const buf = new TextEncoder().encode(message);
+      const hash = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function syncCredentialInput(field, val) {
+      try {
+        if (field === "appId") localStorage.setItem("fyers_app_id", val.trim());
+        if (field === "secretKey") localStorage.setItem("fyers_secret_key", val.trim());
+        if (field === "accessToken") localStorage.setItem("fyers_token", val.trim());
+      } catch (e) {}
+    }
+
+    function openAuthModal() {
+      document.getElementById("modalAppId").value = document.getElementById("appId").value.trim();
+      document.getElementById("modalSecretKey").value = document.getElementById("secretKey").value.trim();
+      document.getElementById("modalRedirectUri").value = `${window.location.origin}${window.location.pathname}`;
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+    function copyRedirectUri() { copyTextToClipboard(document.getElementById("modalRedirectUri").value); showToast("📋 Redirect URL copied"); }
+
+    function startFyersOAuthLogin() {
+      const appId = document.getElementById("modalAppId").value.trim();
+      const secretKey = document.getElementById("modalSecretKey").value.trim();
+      const redirectUri = document.getElementById("modalRedirectUri").value.trim();
+      if (!appId || !secretKey) { showToast("⚠️ Enter App ID and Secret Key"); return; }
+      syncCredentialInput("appId", appId);
+      syncCredentialInput("secretKey", secretKey);
+      window.location.href = `https://api-t1.fyers.in/api/v3/generate-authcode?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=idx_matrix`;
+    }
+
+    async function exchangeManualAuthCode() {
+      const raw = document.getElementById("manualAuthCodeInput").value.trim();
+      const m = raw.match(/auth_code=([^&\s]+)/);
+      const code = m ? decodeURIComponent(m[1]) : raw;
+      const appId = document.getElementById("modalAppId").value.trim();
+      const secretKey = document.getElementById("modalSecretKey").value.trim();
+      if (!code || !appId || !secretKey) { showToast("⚠️ Enter App ID, Secret Key & Auth Code"); return; }
+      try {
+        const appIdHash = await sha256Hex(`${appId}:${secretKey}`);
+        const res = await fetch("https://api-t1.fyers.in/api/v3/validate-authcode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ grant_type: "authorization_code", appIdHash, code })
+        });
+        const json = await res.json();
+        if (json.s === "ok" && json.access_token) {
+          state.tokenExpiresAt = getNextFyersResetTimestamp();
+          document.getElementById("accessToken").value = json.access_token;
+          syncCredentialInput("accessToken", json.access_token);
+          try { localStorage.setItem("fyers_token_expires_at", String(state.tokenExpiresAt)); } catch (e) {}
+          closeAuthModal();
+          showToast("✅ Access Token active until 6:30 AM IST!");
+          connectLive();
+        } else {
+          showToast(`⚠️ ${json.message || "Auth Code exchange failed"}`);
+        }
+      } catch (e) {
+        showToast("⚠️ Network error exchanging auth code");
+      }
+    }
+
+    async function fetchLiveIndexChainAndHistory(idxId) {
+      const appId = document.getElementById("appId").value.trim();
+      const token = document.getElementById("accessToken").value.trim();
+      if (!appId || !token) return;
+      const cfg = INDEX_CONFIGS[idxId];
+      try {
+        const qRes = await fetch(`https://api-t1.fyers.in/data/quotes?symbols=${encodeURIComponent("NSE:NIFTY50-INDEX,NSE:NIFTYBANK-INDEX,BSE:SENSEX-INDEX,NSE:INDIAVIX-INDEX")}`, {
+          headers: { Authorization: `${appId}:${token}` }
+        });
+        const qJson = await qRes.json();
+        if (qJson.s === "ok" && Array.isArray(qJson.d)) {
+          qJson.d.forEach(item => {
+            if (item.s !== "ok" || !item.v) return;
+            if (item.n === "NSE:INDIAVIX-INDEX") {
+              state.indiaVix = { lp: item.v.lp, chp: item.v.chp || 0 };
+            }
+            INDEX_ORDER.forEach(id => {
+              if (item.n === INDEX_CONFIGS[id].fyersSymbol) {
+                state.indices[id].spot = item.v.lp;
+                state.indices[id].chg = item.v.ch || 0;
+                state.indices[id].chp = item.v.chp || 0;
+              }
+            });
+          });
+        }
+        const idx = state.indices[idxId];
+        const liveExpTs = idx.selectedExpiry ? `&timestamp=${encodeURIComponent(idx.selectedExpiry)}` : "";
+        const cRes = await fetch(`https://api-t1.fyers.in/data/options-chain-v3?symbol=${encodeURIComponent(cfg.fyersSymbol)}&strikecount=20&greeks=1${liveExpTs}`, {
+          headers: { Authorization: `${appId}:${token}` }
+        });
+        const cJson = await cRes.json();
+        if (cJson.s === "ok" && cJson.data) {
+          // Sync live weekly & monthly expiries returned by Fyers V3
+          if (Array.isArray(cJson.data.expiryData) && cJson.data.expiryData.length > 0) {
+            const nowMs = Date.now();
+            idx.expiries = cJson.data.expiryData.slice(0, 8).map(e => {
+              const dt = parseFyersExpiryDate(e.date);
+              const expMs = Number(e.expiry) * 1000;
+              const dte = Math.max(1, Math.ceil((expMs - nowMs) / 86400000));
+              const isMonthly = dt ? isMonthlyExpiryDate(dt) : false;
+              return {
+                expiry: String(e.expiry),
+                date: dt ? formatExpiryLabel(dt) : e.date,
+                fyersCode: dt ? buildFyersExpiryCode(dt, isMonthly) : "",
+                dte,
+                isWeekly: !isMonthly
+              };
+            });
+            if (!idx.expiries.some(e => String(e.expiry) === String(idx.selectedExpiry))) {
+              idx.selectedExpiry = idx.expiries[0].expiry;
+            }
+            idx.activeExpiryObj = idx.expiries.find(e => String(e.expiry) === String(idx.selectedExpiry)) || idx.expiries[0];
+            idx.dteDays = idx.activeExpiryObj.dte;
+            if (idxId === state.activeIndex) populateExpiryDropdown();
+          }
+
+          if (Array.isArray(cJson.data.optionsChain)) {
+            const todayRow = idx.daywiseRows[idx.daywiseRows.length - 1];
+            cJson.data.optionsChain.forEach(it => {
+              if (it.strike_price > 0 && todayRow.options[it.strike_price]?.[it.option_type]) {
+                const cell = todayRow.options[it.strike_price][it.option_type];
+                cell.ltp = it.ltp; cell.close = it.ltp; cell.oi = it.oi; cell.sym = it.symbol;
+              }
+            });
+          }
+          state.lastApiError = "";
+          renderAll();
+        }
+      } catch (e) {
+        state.lastApiError = "Live API Error";
+        updateStatusBadge();
+      }
+    }
+
+    function connectLive() {
+      const appId = document.getElementById("appId").value.trim();
+      const token = document.getElementById("accessToken").value.trim();
+      if (!appId || !token) { showToast("⚠️ Enter Fyers App ID & Access Token or click 🔑 Get Auth Code"); return; }
+      state.isLiveMode = true;
+      document.getElementById("simCrossoverBtn").classList.add("hidden");
+      fetchLiveIndexChainAndHistory(state.activeIndex);
+      resetTimer();
+    }
+
+    function startDemo() {
+      state.isLiveMode = false;
+      state.lastApiError = "";
+      document.getElementById("simCrossoverBtn").classList.remove("hidden");
+      INDEX_ORDER.forEach(id => buildIndexSnapshot(id));
+      renderAll();
+      resetTimer();
+      showToast("🧪 Loaded Dec 10, 2026 Snapshot Demo Mode");
+    }
+
+    function toggleFreeze() {
+      state.isFrozen = !state.isFrozen;
+      const btn = document.getElementById("freezeBtn");
+      btn.textContent = state.isFrozen ? "▶️ Resume Live" : "❄️ Freeze Screen";
+      btn.classList.toggle("active", state.isFrozen);
+      document.getElementById("freezeBanner").classList.toggle("hidden", !state.isFrozen);
+      updateStatusBadge();
+    }
+
+    function updateStatusBadge() {
+      const pill = document.getElementById("statusPill");
+      if (state.isFrozen) { pill.className = "status-pill tabular-nums"; pill.textContent = "❄️ Frozen"; return; }
+      const sec = Number(document.getElementById("refreshSec").value);
+      if (state.isLiveMode) {
+        pill.className = state.lastApiError ? "status-pill error tabular-nums" : "status-pill live tabular-nums";
+        pill.textContent = state.lastApiError ? `⚠️ ${state.lastApiError}` : (sec === 0 ? "Live (Manual)" : `Live • Next: ${state.countdown}s`);
+      } else {
+        pill.className = "status-pill tabular-nums";
+        pill.textContent = sec === 0 ? "Snapshot (Manual)" : `Snapshot • Next: ${state.countdown}s`;
+      }
+    }
+
+    function tickDemoPrices() {
+      INDEX_ORDER.forEach(id => {
+        const idx = state.indices[id];
+        const move = (Math.random() - 0.49) * (id === "NIFTY" ? 12 : 30);
+        idx.spot = Number((idx.spot + move).toFixed(2));
+        idx.chg = Number((idx.spot - idx.prevClose).toFixed(2));
+        idx.chp = Number(((idx.chg / idx.prevClose) * 100).toFixed(2));
+        const todayRow = idx.daywiseRows[idx.daywiseRows.length - 1];
+        if (todayRow) {
+          todayRow.spotLast = idx.spot;
+          todayRow.spotChp = idx.chp;
+          idx.allStrikes.forEach(k => {
+            ["CE", "PE"].forEach(tp => {
+              const c = todayRow.options[k][tp];
+              c.prevTickLtp = c.ltp;
+              const deltaDir = tp === "CE" ? move * 0.45 : -move * 0.45;
+              c.ltp = Math.max(0.5, Number((c.ltp + deltaDir * 0.15 + (Math.random() - 0.5) * 1.2).toFixed(2)));
+              c.close = c.ltp;
+              if (c.ltp > c.h) c.h = c.ltp;
+              if (c.ltp < c.l) c.l = c.ltp;
+            });
+          });
+          idx.atmCeLtp = todayRow.options[idx.atmStrike]?.CE?.ltp || 0;
+          idx.atmPeLtp = todayRow.options[idx.atmStrike]?.PE?.ltp || 0;
+          idx.atmStraddle = Number((idx.atmCeLtp + idx.atmPeLtp).toFixed(2));
+          idx.down100PeLtp = todayRow.options[idx.atmStrike - 100]?.PE?.ltp || 0;
+          idx.up100CeLtp = todayRow.options[idx.atmStrike + 100]?.CE?.ltp || 0;
+        }
+      });
+      renderAll();
+    }
+
+    function resetTimer() {
+      if (state.loopTimer) clearInterval(state.loopTimer);
+      const sec = Number(document.getElementById("refreshSec").value);
+      state.countdown = sec;
+      updateStatusBadge();
+      if (sec === 0) return;
+      state.loopTimer = setInterval(() => {
+        if (state.isFrozen) return;
+        state.countdown--;
+        if (state.countdown <= 0) {
+          state.countdown = sec;
+          if (state.isLiveMode) fetchLiveIndexChainAndHistory(state.activeIndex);
+          else tickDemoPrices();
+        }
+        updateStatusBadge();
+      }, 1000);
+    }
+
+    function renderAll() {
+      document.getElementById("indiaVixHeaderChip").innerHTML = `India VIX: <strong>${fmtNum(state.indiaVix.lp)}</strong> <span class="${state.indiaVix.chp <= 0 ? "text-green-700" : "text-red-700"}">(${fmtPct(state.indiaVix.chp)})</span>`;
+      renderMultiIndexDeck();
+      if (state.showCombinedBoard) renderCombinedBoard();
+      renderActiveSummaryRibbon();
+      renderOptionsMatrix();
+      renderStrategyCopilot();
+      renderCustomStrikePanel();
+      renderRangeScanner();
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      updateNetworkBanner();
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+        const modeBadge = document.getElementById("appModeBadge");
+        if (modeBadge) modeBadge.style.display = "inline-block";
+      }
+      try {
+        if (localStorage.getItem("fyers_app_id")) document.getElementById("appId").value = localStorage.getItem("fyers_app_id");
+        if (localStorage.getItem("fyers_secret_key")) document.getElementById("secretKey").value = localStorage.getItem("fyers_secret_key");
+        if (localStorage.getItem("fyers_token")) document.getElementById("accessToken").value = localStorage.getItem("fyers_token");
+      } catch (e) {}
+
+      INDEX_ORDER.forEach(id => buildIndexSnapshot(id));
+      state.calcSelectedLeg = `${state.indices.NIFTY.atmStrike}_CE`;
+      state.activeInspectorLeg = `${state.indices.NIFTY.atmStrike}_CE`;
+      syncAtmControlBar();
+      populateExpiryDropdown();
+      syncCalculatorInputsFromLeg(state.calcSelectedLeg);
+      renderAll();
+      resetTimer();
+    });
+
+    /* =========================================================================
+       12. AUTOMATED E2E QA SUITE
+       ========================================================================= */
+    function openQaModal() { document.getElementById("qaModal").classList.add("open"); }
+    function closeQaModal() { document.getElementById("qaModal").classList.remove("open"); }
+
+    async function runAutomatedQaSuite() {
+      const listEl = document.getElementById("qaResultsList");
+      const summaryPill = document.getElementById("qaSummaryPill");
+      const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+      const snapIdx = state.activeIndex;
+      const snapDepth = state.strikeDepth;
+      const snapStep = state.strikeStep;
+      const snapView = state.matrixViewMode;
+
+      const tests = [
+        {
+          id: "TC-01",
+          name: "NIFTY 50 Default 5 Strikes Up & 5 Down (6 Paired Blocks / 11 Strikes at ATM 25700)",
+          run: () => {
+            selectIndex("NIFTY");
+            setStrikeDepth(5);
+            setStrikeStep(100);
+            setMatrixViewMode("paired");
+            setIndexAtm("NIFTY", 25700);
+            const sumCols = document.querySelectorAll("#optionsMatrixTable thead tr.hdr-row-1 th.sum-col-hdr");
+            assert(sumCols.length === 6, `Expected 6 paired blocks (ATM + ±100..±500), got ${sumCols.length}`);
+            const idx = getActiveIdx();
+            assert(idx.coreStrikes.length === 11, `Expected 11 core strikes, got ${idx.coreStrikes.length}`);
+            assert(idx.coreStrikes[0] === 25200 && idx.coreStrikes[10] === 26200, "Strikes must span 25200 to 26200");
+          }
+        },
+        {
+          id: "TC-02",
+          name: "Custom ATM Level Entry & Immediate Matrix Recalculation",
+          run: () => {
+            setIndexAtm("NIFTY", 25800);
+            const idx = getActiveIdx();
+            assert(idx.atmStrike === 25800, "ATM should update to 25800");
+            assert(idx.coreStrikes[0] === 25300 && idx.coreStrikes[10] === 26300, "Strikes must shift to 25300..26300");
+            setIndexAtm("NIFTY", 25700);
+          }
+        },
+        {
+          id: "TC-03",
+          name: "BANK NIFTY & SENSEX Switching + Lot Sizes (65 / 30 / 20)",
+          run: () => {
+            selectIndex("BANKNIFTY");
+            assert(Number(document.getElementById("calcLotSizeInput").value) === 30, "BANK NIFTY lot size must be 30");
+            selectIndex("SENSEX");
+            assert(Number(document.getElementById("calcLotSizeInput").value) === 20, "SENSEX lot size must be 20");
+            selectIndex("NIFTY");
+            assert(Number(document.getElementById("calcLotSizeInput").value) === 65, "NIFTY 50 lot size must be 65");
+          }
+        },
+        {
+          id: "TC-04",
+          name: "All Strikes Ladder View Mode (-5 to +5)",
+          run: () => {
+            setMatrixViewMode("ladder");
+            setLadderFilter("BOTH");
+            const peHdrs = document.querySelectorAll("#optionsMatrixTable th.pe-hdr").length;
+            const ceHdrs = document.querySelectorAll("#optionsMatrixTable th.ce-hdr").length;
+            assert(peHdrs === 11 && ceHdrs === 11, `Expected 11 PE and 11 CE headers in Ladder BOTH mode, got ${peHdrs}/${ceHdrs}`);
+            setMatrixViewMode("paired");
+          }
+        },
+        {
+          id: "TC-05",
+          name: "50 pt Step Toggle & Back to 100 pt Step",
+          run: () => {
+            setStrikeStep(50);
+            const idx = getActiveIdx();
+            assert(idx.coreStrikes[0] === 25450 && idx.coreStrikes[10] === 25950, "50pt step ±5 must span 25450..25950");
+            setStrikeStep(100);
+          }
+        },
+        {
+          id: "TC-06",
+          name: "Live Digit-Crossover Simulation (1→2D & 2→3D)",
+          run: () => {
+            simulateLiveDigitCrossover();
+            assert(document.querySelectorAll("#optionsMatrixTable td.cell-cross-1to2").length >= 1, "1→2D cell highlight missing");
+            assert(document.querySelectorAll("#optionsMatrixTable td.cell-cross-2to3").length >= 1, "2→3D cell highlight missing");
+            dismissCrossoverBanner();
+          }
+        },
+        {
+          id: "TC-07",
+          name: "Index Option Buyer Copilot (5-Pt Confluence & Greeks)",
+          run: () => {
+            setCopilotTab("confluence");
+            assert(document.querySelectorAll("#copilotPillarsGrid .pillar-box").length === 5, "5 confluence pillars must render");
+            setCopilotTab("greeks");
+            assert(document.querySelectorAll("#greeksChainTable tbody tr").length === 22, "Greeks table must render 22 legs (11 strikes × CE/PE)");
+            setCopilotTab("confluence");
+          }
+        },
+        {
+          id: "TC-08",
+          name: "All 3 Combined ±100pt Live Board Toggle",
+          run: () => {
+            if (!state.showCombinedBoard) toggleCombinedBoard();
+            assert(document.querySelectorAll("#combinedBoardTable tbody tr").length === 3, "Combined board must list all 3 indices");
+            toggleCombinedBoard();
+          }
+        },
+        {
+          id: "TC-09",
+          name: "Weekly Expiry Quick-Pills, Dropdown & Custom Expiry Date Selection",
+          run: () => {
+            selectIndex("NIFTY");
+            const idx = getActiveIdx();
+            const firstExp = idx.expiries[0];
+            const secondExp = idx.expiries[1];
+            const prevStraddle = idx.atmStraddle;
+            selectIndexExpiry("NIFTY", secondExp.expiry);
+            assert(getActiveIdx().selectedExpiry === secondExp.expiry, "Selected expiry must update to 2nd weekly expiry");
+            assert(getActiveIdx().dteDays === secondExp.dte, "DTE must recalculate for next weekly expiry");
+            assert(getActiveIdx().atmStraddle > prevStraddle, "Longer DTE weekly expiry should have higher ATM straddle premium");
+            assert(document.getElementById("matrixHeading").textContent.includes(secondExp.date), "Matrix heading must show active weekly expiry date");
+            selectIndexExpiry("NIFTY", firstExp.expiry);
+          }
+        }
+      ];
+
+      let passed = 0;
+      const rows = [];
+      for (const tc of tests) {
+        const t0 = performance.now();
+        try {
+          tc.run();
+          passed++;
+          rows.push(`<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-green-50 border border-green-200 text-xs"><div><strong class="text-green-700">PASS</strong> <strong>${tc.id}</strong> ${tc.name}</div><span class="text-green-700 font-bold">${(performance.now() - t0).toFixed(1)} ms</span></div>`);
+        } catch (err) {
+          rows.push(`<div class="px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-xs"><strong class="text-red-700">FAIL ${tc.id}</strong> ${tc.name}<div class="font-mono text-red-700 mt-1">${err.message}</div></div>`);
+        }
+      }
+
+      selectIndex(snapIdx);
+      setStrikeDepth(snapDepth);
+      setStrikeStep(snapStep);
+      setMatrixViewMode(snapView);
+
+      listEl.innerHTML = rows.join("");
+      summaryPill.textContent = `${passed}/${tests.length} Passed`;
+      summaryPill.className = `text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border tabular-nums ${passed === tests.length ? "bg-green-100 text-green-800 border-green-300" : "bg-red-100 text-red-800 border-red-300"}`;
+      showToast(passed === tests.length ? `✅ QA Suite: All ${passed}/${tests.length} tests passed!` : `⚠️ QA Suite: ${passed}/${tests.length} passed`);
+    }
+  </script>
+</body>
+</html>
